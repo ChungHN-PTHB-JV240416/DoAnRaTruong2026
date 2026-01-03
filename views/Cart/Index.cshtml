@@ -4,150 +4,180 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<style>
-    /* CSS Giỏ hàng đẹp hơn chút */
-    .cart-container {
-        background: #fff;
-        padding: 30px;
-        border-radius: 8px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        margin-top: 20px;
-        margin-bottom: 50px;
-    }
+@section styles {
+    <style>
+        body {
+            background-color: #f5f5fa;
+        }
 
-    .cart-header {
-        border-bottom: 2px solid #eee;
-        padding-bottom: 15px;
-        margin-bottom: 20px;
-        font-weight: 700;
-        text-transform: uppercase;
-        color: #333;
-    }
+        .container {
+            width: 98%;
+            max-width: 1400px;
+        }
+        /* Đồng bộ độ rộng Header */
 
-    .table-cart th {
-        background: #f9f9f9;
-        border-bottom: 2px solid #ddd;
-    }
+        .cart-box {
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-top: 30px;
+            margin-bottom: 50px;
+        }
 
-    .table-cart td {
-        vertical-align: middle !important;
-    }
+        .cart-header {
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #333;
+            font-size: 20px;
+        }
 
-    .cart-img {
-        width: 70px;
-        height: 70px;
-        object-fit: contain;
-        border: 1px solid #eee;
-        border-radius: 4px;
-    }
+        .table-cart th {
+            background: #f9f9f9;
+            border-bottom: 2px solid #ddd;
+            font-weight: 700;
+        }
 
-    .qty-input {
-        width: 50px;
-        text-align: center;
-        border: 1px solid #ddd;
-        border-radius: 4px;
-        padding: 5px;
-    }
+        .table-cart td {
+            vertical-align: middle !important;
+        }
 
-    .price-text {
-        color: #d0011b;
-        font-weight: bold;
-    }
+        .cart-img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border: 1px solid #f0f0f0;
+            border-radius: 6px;
+            padding: 5px;
+        }
 
-    .btn-trash {
-        color: #999;
-        background: none;
-        border: none;
-        font-size: 16px;
-        transition: 0.2s;
-    }
+        .qty-input {
+            width: 60px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 5px;
+            font-weight: 600;
+        }
 
-        .btn-trash:hover {
+        .price-text {
             color: #d0011b;
+            font-weight: 700;
+            font-size: 15px;
         }
 
-    .total-row {
-        font-size: 18px;
-        font-weight: bold;
-        background: #fdfdfd;
-    }
-</style>
+        .btn-trash {
+            color: #999;
+            background: none;
+            border: none;
+            font-size: 18px;
+            transition: 0.2s;
+        }
 
-<div class="container">
-    <div class="cart-container">
-        <h2 class="cart-header"><i class="glyphicon glyphicon-shopping-cart"></i> Giỏ hàng của bạn</h2>
+            .btn-trash:hover {
+                color: #d0011b;
+                transform: scale(1.1);
+            }
 
-        @if (Model != null && Model.Any())
-        {
-            <div class="table-responsive">
-                <table class="table table-hover table-cart">
-                    <thead>
+        .total-row {
+            font-size: 18px;
+            font-weight: 700;
+            background: #fffcf5;
+        }
+
+        .empty-cart-box {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+            .empty-cart-box i {
+                font-size: 80px;
+                color: #eee;
+                margin-bottom: 20px;
+                display: block;
+            }
+    </style>
+}
+
+<div class="cart-box">
+    <h2 class="cart-header"><i class="glyphicon glyphicon-shopping-cart"></i> Giỏ hàng của bạn</h2>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-hover table-cart">
+                <thead>
+                    <tr>
+                        <th width="40%">Sản phẩm</th>
+                        <th class="text-center" width="15%">Đơn giá</th>
+                        <th class="text-center" width="15%">Số lượng</th>
+                        <th class="text-center" width="20%">Thành tiền</th>
+                        <th width="10%"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
                         <tr>
-                            <th>Sản phẩm</th>
-                            <th class="text-center">Đơn giá</th>
-                            <th class="text-center">Số lượng</th>
-                            <th class="text-center">Thành tiền</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model)
-                        {
-                            <tr>
-                                <td>
-                                    <div style="display:flex; align-items:center;">
-                                        <img src="@Url.Content(item.ImageUrl ?? "~/Content/images/no-image.png")" class="cart-img" />
-                                        <div style="margin-left:15px;">
-                                            <strong>@item.Name</strong>
-                                        </div>
+                            <td>
+                                <div style="display:flex; align-items:center;">
+                                    <img src="@Url.Content(item.ImageUrl ?? "~/Content/images/no-image.png")" class="cart-img" />
+                                    <div style="margin-left:15px;">
+                                        <strong style="font-size:15px; color:#333;">@item.Name</strong>
                                     </div>
-                                </td>
-                                <td class="text-center">@item.Price.ToString("N0")₫</td>
-                                <td class="text-center">
-                                    @using (Html.BeginForm("UpdateQuantity", "Cart", FormMethod.Post))
-                                    {
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="productId" value="@item.ProductId" />
-                                        <input type="number" name="quantity" value="@item.Quantity" min="1" class="qty-input" onchange="this.form.submit()" />
-                                    }
-                                </td>
-                                <td class="text-center price-text">@item.Subtotal.ToString("N0")₫</td>
-                                <td class="text-center">
-                                    @using (Html.BeginForm("RemoveItem", "Cart", FormMethod.Post))
-                                    {
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="productId" value="@item.ProductId" />
-                                        <button type="submit" class="btn-trash" onclick="return confirm('Xóa khỏi giỏ?');">
-                                            <i class="glyphicon glyphicon-trash"></i>
-                                        </button>
-                                    }
-                                </td>
-                            </tr>
-                        }
-                        <tr class="total-row">
-                            <td colspan="3" class="text-right">Tổng thanh toán:</td>
-                            <td colspan="2" class="price-text">@Model.Sum(i => i.Subtotal).ToString("N0")₫</td>
+                                </div>
+                            </td>
+                            <td class="text-center">@item.Price.ToString("N0")₫</td>
+                            <td class="text-center">
+                                @using (Html.BeginForm("UpdateQuantity", "Cart", FormMethod.Post))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <input type="number" name="quantity" value="@item.Quantity" min="1" class="qty-input" onchange="this.form.submit()" />
+                                }
+                            </td>
+                            <td class="text-center price-text">@item.Subtotal.ToString("N0")₫</td>
+                            <td class="text-center">
+                                @using (Html.BeginForm("RemoveItem", "Cart", FormMethod.Post))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <button type="submit" class="btn-trash" onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?');" title="Xóa">
+                                        <i class="glyphicon glyphicon-trash"></i>
+                                    </button>
+                                }
+                            </td>
                         </tr>
-                    </tbody>
-                </table>
-            </div>
+                    }
+                    <tr class="total-row">
+                        <td colspan="3" class="text-right">TỔNG THANH TOÁN:</td>
+                        <td colspan="2" class="price-text" style="font-size:20px;">@Model.Sum(i => i.Subtotal).ToString("N0")₫</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
-            <div class="row" style="margin-top: 30px;">
-                <div class="col-md-6 col-xs-6">
-                    <a href="@Url.Action("Index", "Home")" class="btn btn-default"><i class="glyphicon glyphicon-arrow-left"></i> Mua thêm</a>
-                </div>
-                <div class="col-md-6 col-xs-6 text-right">
-                    <a href="@Url.Action("Index", "Checkout")" class="btn btn-danger btn-lg">Thanh toán ngay <i class="glyphicon glyphicon-arrow-right"></i></a>
-                </div>
+        <div class="row" style="margin-top: 40px;">
+            <div class="col-md-6 col-xs-6">
+                <a href="@Url.Action("Index", "Home")" class="btn btn-default btn-lg" style="font-weight:600;"><i class="glyphicon glyphicon-arrow-left"></i> Tiếp tục mua sắm</a>
             </div>
-        }
-        else
-        {
-            <div class="text-center" style="padding: 50px;">
-                <i class="glyphicon glyphicon-shopping-cart" style="font-size: 60px; color: #ddd; margin-bottom: 20px;"></i>
-                <p class="alert alert-warning">Giỏ hàng của bạn đang trống!</p>
-                <a href="@Url.Action("Index", "Home")" class="btn btn-primary">Quay lại mua sắm</a>
+            <div class="col-md-6 col-xs-6 text-right">
+                <a href="@Url.Action("Index", "Checkout")" class="btn btn-danger btn-lg" style="padding: 12px 40px; font-weight:700; background:#d0011b; border:none;">
+                    THANH TOÁN NGAY <i class="glyphicon glyphicon-arrow-right"></i>
+                </a>
             </div>
-        }
-    </div>
+        </div>
+    }
+    else
+    {
+        <div class="empty-cart-box">
+            <i class="glyphicon glyphicon-shopping-cart"></i>
+            <p class="alert alert-warning" style="display:inline-block; font-size:16px;">Giỏ hàng của bạn đang trống!</p>
+            <br /><br />
+            <a href="@Url.Action("Index", "Home")" class="btn btn-primary btn-lg">Quay lại mua sắm</a>
+        </div>
+    }
 </div>

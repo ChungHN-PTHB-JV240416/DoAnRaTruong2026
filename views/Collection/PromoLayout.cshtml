@@ -1,62 +1,53 @@
 ﻿@model IEnumerable<PhoneStore_New.Models.Product>
+@using PhoneStore_New.Models.ViewModels
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     int counter = 0;
+
+    // AI Suggestions
+    var aiSuggestions = ViewBag.SuggestedProducts as List<ProductCardViewModel>;
 }
 
 @section styles {
     <style>
-        body { background-color: #fff; } /* Trang quảng bá nên nền trắng cho sang */
+        body { background-color: #fff; }
         .container { width: 98%; max-width: 1400px; }
 
-        .promo-hero {
-            text-align: center;
-            padding: 60px 0 40px;
-            background: #f8f9fa;
-            margin-bottom: 50px;
-        }
+        .promo-hero { text-align: center; padding: 60px 0 40px; background: #f8f9fa; margin-bottom: 50px; }
         .promo-hero h1 { font-weight: 800; text-transform: uppercase; letter-spacing: 2px; font-size: 3rem; margin-bottom: 10px; }
         .promo-hero p { color: #666; font-size: 1.2rem; }
 
-        /* Style từng khối sản phẩm feature */
-        .feature-block {
-            display: flex;
-            align-items: center;
-            margin-bottom: 80px;
-            padding: 0 20px;
-        }
-
+        /* Style từng khối feature */
+        .feature-block { display: flex; align-items: center; margin-bottom: 80px; padding: 0 20px; }
         .feature-img { flex: 1; padding: 20px; text-align: center; }
         .feature-img img { max-width: 100%; max-height: 400px; object-fit: contain; transition: transform 0.5s; }
         .feature-img:hover img { transform: scale(1.05) rotate(-2deg); }
-
         .feature-info { flex: 1; padding: 40px; }
         .feature-tag { color: #d0011b; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; display: block; }
         .feature-title { font-size: 2.5rem; font-weight: 800; margin-bottom: 20px; color: #333; line-height: 1.2; }
         .feature-desc { font-size: 1.1rem; color: #555; line-height: 1.6; margin-bottom: 30px; }
         .feature-price { font-size: 2rem; color: #d0011b; font-weight: 700; margin-bottom: 30px; display: block; }
-
-        .btn-promo {
-            padding: 15px 40px;
-            background: #333;
-            color: #fff;
-            font-weight: 700;
-            text-transform: uppercase;
-            text-decoration: none;
-            border-radius: 50px;
-            transition: 0.3s;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        }
+        .btn-promo { padding: 15px 40px; background: #333; color: #fff; font-weight: 700; text-transform: uppercase; text-decoration: none; border-radius: 50px; transition: 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
         .btn-promo:hover { background: #d0011b; color: #fff; transform: translateY(-3px); text-decoration: none; }
-
-        /* Đảo chiều layout chẵn/lẻ */
         .feature-block.reverse { flex-direction: row-reverse; }
+        @@media (max-width: 768px) { .feature-block, .feature-block.reverse { flex-direction: column; text-align: center; } .feature-info { padding: 20px 0; } }
 
-        @* Mobile *@
-        @@media (max-width: 768px) {
-            .feature-block, .feature-block.reverse { flex-direction: column; text-align: center; }
-            .feature-info { padding: 20px 0; }
-        }
+        /* CSS Bổ sung cho phần AI (Copy từ Grid Layout) */
+        .product-grid-row { display: flex; flex-wrap: wrap; margin: 0 -5px; }
+        .product-col { width: 25%; padding: 5px; margin-bottom: 10px; }
+        @@media (max-width: 768px) { .product-col { width: 50%; } }
+        .product-card { background: #fff; border: 1px solid #eee; border-radius: 4px; transition: all 0.2s; position: relative; height: 100%; display: flex; flex-direction: column; padding-bottom: 10px; }
+        .product-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1); transform: translateY(-3px); border-color: #d0011b; z-index: 5; }
+        .img-wrap { position: relative; padding-top: 100%; overflow: hidden; display: block; z-index: 1; }
+        .img-wrap img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: 15px; transition: 0.3s; }
+        .product-card:hover img { transform: scale(1.05); }
+        .info-wrap { padding: 10px; flex-grow: 1; display: flex; flex-direction: column; text-align: left; }
+        .prod-name { font-size: 14px; color: #333; margin: 0 0 5px; height: 40px; overflow: hidden; line-height: 1.4; font-weight: 600; text-decoration: none; }
+        .prod-name:hover { color: #d0011b; }
+        .price-final { color: #d0011b; font-size: 16px; font-weight: 700; display: block; }
+        .btn-add-cart { margin-top: auto; width: 100%; background: #fff; color: #d0011b; border: 1px solid #d0011b; padding: 5px; font-size: 12px; font-weight: 600; text-align: center; border-radius: 4px; opacity: 0; transition: 0.2s; display: block; text-decoration: none; }
+        .product-card:hover .btn-add-cart { opacity: 1; background: #d0011b; color: #fff; }
+        .badge-discount { position: absolute; top: 10px; right: 10px; background: #ffe97a; color: #d0011b; font-size: 12px; font-weight: bold; padding: 3px 6px; border-radius: 4px; z-index: 10; }
     </style>
 }
 
@@ -72,7 +63,6 @@
     {
         foreach (var item in Model)
         {
-            // Logic đảo chiều: Chẵn bên phải, Lẻ bên trái
             string reverseClass = (counter % 2 != 0) ? "reverse" : "";
 
             <div class="feature-block @reverseClass">
@@ -85,7 +75,7 @@
                     <span class="feature-tag">Sản phẩm nổi bật</span>
                     <h2 class="feature-title">@item.Name</h2>
                     <div class="feature-desc">
-                        @Html.Raw(string.IsNullOrEmpty(item.Description) ? "Trải nghiệm sức mạnh vượt trội với thiết kế sang trọng, hiệu năng đỉnh cao và camera sắc nét. Đây không chỉ là một chiếc điện thoại, mà là một kiệt tác công nghệ." : item.Description)
+                        @Html.Raw(string.IsNullOrEmpty(item.Description) ? "Trải nghiệm sức mạnh vượt trội với thiết kế sang trọng, hiệu năng đỉnh cao và camera sắc nét." : item.Description)
                     </div>
 
                     <span class="feature-price">
@@ -105,6 +95,39 @@
     {
         <div class="text-center" style="padding: 50px;">
             <h3>Chưa có sản phẩm nổi bật nào trong danh mục này.</h3>
+        </div>
+    }
+
+    @* ========================================================= *@
+    @* [MỚI] KHỐI GỢI Ý AI *@
+    @* ========================================================= *@
+    @if (aiSuggestions != null && aiSuggestions.Any())
+    {
+        <div style="margin-top: 80px; padding-top: 40px; border-top: 1px solid #eee;">
+            <h3 style="text-align: center; font-weight: 800; text-transform: uppercase; margin-bottom: 30px; color: #333;">
+                Có thể bạn quan tâm
+            </h3>
+            <div class="product-grid-row">
+                @foreach (var p in aiSuggestions)
+                {
+                    <div class="product-col">
+                        <div class="product-card">
+                            @if (p.DiscountPercentage > 0)
+                            {<span class="badge-discount">-@p.DiscountPercentage%</span>}
+                            <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="img-wrap">
+                                <img src="@Url.Content(p.ImageUrl ?? "~/Content/images/no-image.png")" alt="@p.Name">
+                            </a>
+                            <div class="info-wrap">
+                                <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="prod-name">@p.Name</a>
+                                <div class="price-box">
+                                    <span class="price-final">@p.FinalPrice.ToString("N0")₫</span>
+                                </div>
+                                <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="btn-add-cart">XEM NGAY</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
         </div>
     }
 </div>

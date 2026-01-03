@@ -6,65 +6,182 @@
 
 @section styles {
     <style>
-        .qr-code-section {
-            display: none;
-            text-align: center;
-            margin-top: 20px;
+        /* ĐỒNG BỘ GIAO DIỆN CHUNG */
+        body {
+            background-color: #f5f5fa;
         }
 
-        .payment-option-item {
-            display: flex;
-            align-items: center;
-            margin-bottom: 15px; /* Tăng khoảng cách chút cho thoáng */
-            cursor: pointer;
+        .container {
+            width: 98%;
+            max-width: 1400px;
         }
 
-            .payment-option-item label {
-                margin-left: 10px;
-                cursor: pointer;
-                font-weight: normal;
-                display: flex;
-                align-items: center;
+        .checkout-wrapper {
+            margin-top: 30px;
+            margin-bottom: 60px;
+        }
+
+        /* Khung chứa nội dung (Card style) */
+        .checkout-card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 1px solid #e1e1e1;
+        }
+
+        .checkout-header {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        /* Bảng tóm tắt đơn hàng */
+        .table-summary th {
+            background-color: #f9f9f9;
+            border-bottom: 2px solid #eee;
+            color: #555;
+        }
+
+        .table-summary td {
+            vertical-align: middle !important;
+        }
+
+        .total-row {
+            background-color: #fffcf5;
+            font-weight: bold;
+            font-size: 16px;
+            color: #d0011b;
+        }
+
+        /* Form Giao hàng */
+        .form-group label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-control {
+            height: 40px;
+            box-shadow: none;
+            border-color: #ddd;
+        }
+
+            .form-control:focus {
+                border-color: #d0011b;
             }
 
-        .payment-options h3 {
-            border-bottom: 2px solid #ddd;
-            padding-bottom: 10px;
-            margin-top: 20px;
-        }
-
-        /* CSS CHO VOUCHER */
+        /* Phần Voucher */
         .voucher-section {
-            padding: 15px;
-            background-color: #f9f9f9;
+            background-color: #f8f9fa;
             border: 1px dashed #ccc;
-            border-radius: 5px;
-            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 25px;
         }
 
         .voucher-message {
-            font-weight: bold;
-            margin-top: 10px;
+            font-weight: 600;
+            margin-top: 8px;
+            font-size: 13px;
         }
 
         .text-success {
-            color: green;
+            color: #28a745;
         }
 
         .text-danger {
-            color: red;
+            color: #dc3545;
         }
+
+        /* Phương thức thanh toán */
+        .payment-options {
+            margin-top: 10px;
+        }
+
+        .payment-option-item {
+            border: 1px solid #eee;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #fff;
+            display: flex;
+            align-items: center;
+        }
+
+            .payment-option-item:hover {
+                border-color: #d0011b;
+                background-color: #fffbfc;
+            }
+
+            .payment-option-item label {
+                margin-bottom: 0;
+                cursor: pointer;
+                font-weight: 600;
+                flex-grow: 1;
+                margin-left: 10px;
+            }
+
+            .payment-option-item input[type="radio"] {
+                cursor: pointer;
+                transform: scale(1.2);
+            }
+
+        /* QR Code */
+        .qr-code-section {
+            display: none;
+            background: #e8f4fd;
+            border: 1px solid #bfe1f9;
+            border-radius: 6px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .qr-img {
+            max-width: 180px;
+            border: 2px solid #fff;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-top: 10px;
+        }
+
+        /* Nút đặt hàng */
+        .btn-checkout {
+            background-color: #d0011b;
+            color: #fff;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 15px;
+            width: 100%;
+            border-radius: 4px;
+            border: none;
+            font-size: 18px;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+
+            .btn-checkout:hover {
+                background-color: #b00118;
+                color: #fff;
+                box-shadow: 0 4px 12px rgba(208, 1, 27, 0.3);
+            }
     </style>
 }
 
-<div class="container">
-    <h1 class="text-center">Thanh toán</h1>
+<div class="container checkout-wrapper">
+    <h2 class="text-center" style="margin-bottom: 30px; font-weight: 800; text-transform: uppercase; color: #333;">Xác nhận thanh toán</h2>
 
     @if (!string.IsNullOrEmpty(Model.Message))
     {
-        <div class="message alert alert-success text-center">
-            @Model.Message
-        </div>
+        <div class="alert alert-success text-center"><i class="glyphicon glyphicon-ok-sign"></i> @Model.Message</div>
     }
 
     @if (Model.CartItems != null && Model.CartItems.Any())
@@ -75,114 +192,144 @@
             @Html.ValidationSummary(true, "Vui lòng kiểm tra lại các lỗi sau:", new { @class = "alert alert-danger" })
 
             <div class="row">
-
-                @* === Cột 1: TÓM TẮT ĐƠN HÀNG === *@
-                <div class="col-md-6">
-                    <div class="panel panel-default">
-                        <div class="panel-heading">
-                            <h3 class="panel-title">Tóm tắt đơn hàng</h3>
-                        </div>
-                        <table class="table">
-                            <thead>
-                                <tr>
-                                    <th>Sản phẩm</th>
-                                    <th>Giá</th>
-                                    <th>SL</th>
-                                    <th>Thành tiền</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var item in Model.CartItems)
-                                {
-                                    <tr>
-                                        <td>@item.Name</td>
-                                        <td>@item.Price.ToString("N0") VNĐ</td>
-                                        <td>@item.Quantity</td>
-                                        <td>@item.Subtotal.ToString("N0") VNĐ</td>
-                                    </tr>
-                                }
-
-                                <tr class="active">
-                                    <td colspan="3">Tạm tính</td>
-                                    <td id="subtotal-amount">@Model.FormattedSubtotalAmount</td>
-                                </tr>
-                                <tr>
-                                    <td colspan="3">Giảm giá (Voucher)</td>
-                                    <td id="discount-amount">@Model.FormattedDiscountAmount</td>
-                                </tr>
-                                <tr class="total-row active" style="font-size: 1.2em; font-weight: bold;">
-                                    <td colspan="3">Tổng cộng</td>
-                                    <td id="total-amount">@Model.FormattedTotalAmount</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                @* === Cột 2: THÔNG TIN GIAO HÀNG & THANH TOÁN === *@
-                <div class="col-md-6">
-                    <div class="shipping-form">
-                        <h3>Thông tin giao hàng</h3>
-                        @Html.LabelFor(m => m.FirstName)
-                        @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control", @required = "required" })
-
-                        @Html.LabelFor(m => m.LastName)
-                        @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", @required = "required" })
-
-                        @Html.LabelFor(m => m.PhoneNumber)
-                        @Html.TextBoxFor(m => m.PhoneNumber, new { @class = "form-control", @required = "required" })
-
-                        @Html.LabelFor(m => m.ShippingAddress)
-                        @Html.TextBoxFor(m => m.ShippingAddress, new { @class = "form-control", @required = "required" })
-                        @Html.ValidationMessageFor(m => m.ShippingAddress, "", new { @class = "text-danger" })
-
-                        @* === KHUNG VOUCHER === *@
-                        <div class="voucher-section">
-                            <h4>Mã giảm giá</h4>
-                            <div class="input-group">
-                                @Html.TextBoxFor(m => m.VoucherCode, new { @class = "form-control", @id = "voucher-code-input", @placeholder = "Nhập mã voucher..." })
-                                <span class="input-group-btn">
-                                    <button type="button" class="btn btn-primary" id="apply-voucher-btn">Áp dụng</button>
-                                </span>
+                @* === CỘT TRÁI: THÔNG TIN GIAO HÀNG & THANH TOÁN === *@
+                <div class="col-md-7">
+                    @* 1. THÔNG TIN NGƯỜI NHẬN *@
+                    <div class="checkout-card">
+                        <h3 class="checkout-header"><i class="glyphicon glyphicon-user"></i> Thông tin giao hàng</h3>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Họ</label>
+                                    @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control", @required = "required" })
+                                </div>
                             </div>
-                            <a href="#" id="remove-voucher-btn" style="display: @(string.IsNullOrEmpty(Model.VoucherCode) ? "none" : "inline-block"); margin-top: 10px;">Xóa mã</a>
-                            <div id="voucher-message" class="voucher-message"></div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Tên</label>
+                                    @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", @required = "required" })
+                                </div>
+                            </div>
                         </div>
+                        <div class="form-group">
+                            <label>Số điện thoại</label>
+                            @Html.TextBoxFor(m => m.PhoneNumber, new { @class = "form-control", @required = "required" })
+                        </div>
+                        <div class="form-group">
+                            <label>Địa chỉ nhận hàng</label>
+                            @Html.TextAreaFor(m => m.ShippingAddress, new { @class = "form-control", @required = "required", @rows = "2" })
+                            @Html.ValidationMessageFor(m => m.ShippingAddress, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
 
+                    @* 2. PHƯƠNG THỨC THANH TOÁN *@
+                    <div class="checkout-card">
+                        <h3 class="checkout-header"><i class="glyphicon glyphicon-credit-card"></i> Phương thức thanh toán</h3>
                         <div class="payment-options">
-                            <h3>Chọn phương thức thanh toán</h3>
-
-                            @* 1. COD *@
+                            @* COD *@
                             <div class="payment-option-item">
                                 @Html.RadioButtonFor(m => m.PaymentMethod, "cod", new { @id = "cash_on_delivery", @checked = "checked" })
-                                <label for="cash_on_delivery">Thanh toán khi nhận hàng (COD)</label>
+                                <label for="cash_on_delivery">
+                                    <i class="glyphicon glyphicon-usd" style="margin-right: 5px; color: #28a745;"></i> Thanh toán khi nhận hàng (COD)
+                                </label>
                             </div>
 
-                          
-
-                            @* 3. VNPAY (MỚI THÊM) *@
+                            @* VNPAY *@
                             <div class="payment-option-item">
                                 @Html.RadioButtonFor(m => m.PaymentMethod, "vnpay", new { @id = "vnpay_gateway" })
                                 <label for="vnpay_gateway">
                                     Thanh toán qua VNPAY
-                                    <img src="https://sandbox.vnpayment.vn/paymentv2/images/logo-vnpay-qr-small.png" alt="VNPAY Logo" style="height: 25px; margin-left: 10px;">
+                                    <img src="https://sandbox.vnpayment.vn/paymentv2/images/logo-vnpay-qr-small.png" alt="VNPAY" style="height: 24px; margin-left: 10px;">
+                                </label>
+                            </div>
+
+                            @* CHUYỂN KHOẢN *@
+                            <div class="payment-option-item">
+                                @Html.RadioButtonFor(m => m.PaymentMethod, "transfer", new { @id = "bank_transfer" })
+                                <label for="bank_transfer">
+                                    <i class="glyphicon glyphicon-qrcode" style="margin-right: 5px; color: #007bff;"></i> Chuyển khoản ngân hàng (QR Code)
                                 </label>
                             </div>
                         </div>
 
-                        @* KHUNG HIỂN THỊ QR CODE (Chỉ hiện khi chọn Chuyển khoản) *@
+                        @* KHUNG QR CODE *@
                         <div id="transfer_details" class="qr-code-section">
-                            <h4>Vui lòng chuyển khoản số tiền: <span id="total-amount-qr">@Model.FormattedTotalAmount</span></h4>
+                            <h4 style="margin-top:0; font-weight:700; color:#0056b3;">Vui lòng chuyển khoản: <span id="total-amount-qr" style="color:#d0011b;">@Model.FormattedTotalAmount</span></h4>
+                            <p style="font-size:13px; color:#555;">Nội dung: <strong>MUA HANG [SĐT Của Bạn]</strong></p>
                             @if (!string.IsNullOrEmpty(Model.QrCodeUrl))
                             {
-                                <img src="@Url.Content(Model.QrCodeUrl)" alt="Mã QR chuyển khoản" style="max-width: 200px; border: 1px solid #ddd; padding: 5px;">
+                                <img src="@Url.Content(Model.QrCodeUrl)" alt="Mã QR" class="qr-img">
                             }
-                            <br>
-                            <label for="bill_image" class="control-label">Tải lên hóa đơn chuyển khoản (Bill):</label>
-                            <input type="file" id="bill_image" name="bill_image" class="form-control" accept="image/*">
+                            <hr style="border-color:#bfe1f9;">
+                            <div class="form-group text-left">
+                                <label for="bill_image">Tải lên ảnh chụp màn hình chuyển khoản (Bắt buộc):</label>
+                                <input type="file" id="bill_image" name="bill_image" class="form-control" accept="image/*" style="height:auto; padding:5px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* === CỘT PHẢI: TÓM TẮT ĐƠN HÀNG === *@
+                <div class="col-md-5">
+                    <div class="checkout-card">
+                        <h3 class="checkout-header"><i class="glyphicon glyphicon-shopping-cart"></i> Đơn hàng của bạn</h3>
+
+                        <div class="table-responsive">
+                            <table class="table table-summary">
+                                <thead>
+                                    <tr>
+                                        <th>Sản phẩm</th>
+                                        <th class="text-center">SL</th>
+                                        <th class="text-right">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.CartItems)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div style="font-weight:600;">@item.Name</div>
+                                                <small style="color:#888;">@item.Price.ToString("N0")₫</small>
+                                            </td>
+                                            <td class="text-center">@item.Quantity</td>
+                                            <td class="text-right">@item.Subtotal.ToString("N0")₫</td>
+                                        </tr>
+                                    }
+                                    <tr>
+                                        <td colspan="2" class="text-right">Tạm tính:</td>
+                                        <td class="text-right">@Model.FormattedSubtotalAmount</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" class="text-right">Giảm giá:</td>
+                                        <td class="text-right" id="discount-amount">@Model.FormattedDiscountAmount</td>
+                                    </tr>
+                                    <tr class="total-row">
+                                        <td colspan="2" class="text-right">TỔNG CỘNG:</td>
+                                        <td class="text-right" id="total-amount" style="font-size: 20px;">@Model.FormattedTotalAmount</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
 
-                        <button type="submit" class="checkout-btn btn btn-success btn-lg" style="margin-top: 20px; width: 100%;">Đặt hàng & Thanh toán</button>
+                        @* VOUCHER *@
+                        <div class="voucher-section">
+                            <label><i class="glyphicon glyphicon-tag"></i> Mã giảm giá</label>
+                            <div class="input-group">
+                                @Html.TextBoxFor(m => m.VoucherCode, new { @class = "form-control", @id = "voucher-code-input", @placeholder = "Nhập mã..." })
+                                <span class="input-group-btn">
+                                    <button type="button" class="btn btn-default" id="apply-voucher-btn" style="background:#333; color:#fff; border:none;">Áp dụng</button>
+                                </span>
+                            </div>
+                            <div style="margin-top:5px; text-align:right;">
+                                <a href="#" id="remove-voucher-btn" style="font-size:13px; color:#d9534f; display: @(string.IsNullOrEmpty(Model.VoucherCode) ? "none" : "inline-block");">Xóa mã</a>
+                            </div>
+                            <div id="voucher-message" class="voucher-message"></div>
+                        </div>
+
+                        <button type="submit" class="btn-checkout">
+                            ĐẶT HÀNG NGAY <i class="glyphicon glyphicon-arrow-right"></i>
+                        </button>
+                        <p class="text-center" style="margin-top:10px; font-size:13px; color:#777;">(Vui lòng kiểm tra kỹ thông tin trước khi đặt hàng)</p>
                     </div>
                 </div>
             </div>
@@ -190,44 +337,41 @@
     }
     else
     {
-        <p class="alert alert-warning text-center">Giỏ hàng của bạn đang trống. Vui lòng quay lại mua sắm.</p>
+        <div class="text-center" style="padding: 50px;">
+            <i class="glyphicon glyphicon-shopping-cart" style="font-size: 60px; color: #ddd; margin-bottom: 20px;"></i>
+            <p class="alert alert-warning" style="display:inline-block;">Giỏ hàng của bạn đang trống!</p>
+            <br />
+            <a href="@Url.Action("Index", "Home")" class="btn btn-primary">Quay lại mua sắm</a>
+        </div>
     }
 </div>
 
 @section scripts {
-
     @* === SCRIPT XỬ LÝ ẨN HIỆN PAYMENT === *@
     <script>
         $(document).ready(function () {
             const transferRadio = $('#bank_transfer');
             const codRadio = $('#cash_on_delivery');
-            const vnpayRadio = $('#vnpay_gateway'); // Thêm cái này
+            const vnpayRadio = $('#vnpay_gateway');
             const transferSection = $('#transfer_details');
             const billImageInput = $('#bill_image');
 
             function toggleTransferSection() {
                 if (transferRadio.is(':checked')) {
-                    // Nếu chọn chuyển khoản thường -> Hiện QR và bắt buộc up ảnh
                     transferSection.slideDown();
                     billImageInput.attr('required', 'required');
                 } else {
-                    // Nếu chọn COD hoặc VNPAY -> Ẩn QR, không bắt buộc up ảnh
                     transferSection.slideUp();
                     billImageInput.removeAttr('required');
                 }
             }
 
-            // Gán sự kiện thay đổi
-            transferRadio.on('change', toggleTransferSection);
-            codRadio.on('change', toggleTransferSection);
-            vnpayRadio.on('change', toggleTransferSection); // Thêm sự kiện cho VNPAY
-
-            // Chạy lần đầu khi load trang
-            toggleTransferSection();
+            $('input[name="PaymentMethod"]').on('change', toggleTransferSection);
+            toggleTransferSection(); // Run on load
         });
     </script>
 
-    @* === SCRIPT AJAX CHO VOUCHER (GIỮ NGUYÊN) === *@
+    @* === SCRIPT AJAX VOUCHER === *@
     <script>
         $(document).ready(function () {
             var token = $('input[name="__RequestVerificationToken"]').val();
@@ -257,9 +401,7 @@
                             msgBox.removeClass('text-success').addClass('text-danger');
                         }
                     },
-                    error: function () {
-                        msgBox.text('Lỗi kết nối server.').addClass('text-danger');
-                    }
+                    error: function () { msgBox.text('Lỗi kết nối server.').addClass('text-danger'); }
                 });
             });
 

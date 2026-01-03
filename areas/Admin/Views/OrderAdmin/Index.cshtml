@@ -32,12 +32,54 @@
         text-decoration: none;
         color: #3498db;
     }
+
+    .alert-counter {
+        background-color: #fff3cd;
+        border: 1px solid #ffeeba;
+        color: #856404;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 5px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    /* Style cho thanh tìm kiếm */
+    .search-box {
+        background: #f9f9f9;
+        padding: 15px;
+        border: 1px solid #eee;
+        border-radius: 5px;
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+        .search-box input {
+            flex: 1;
+            max-width: 400px;
+        }
 </style>
 
 <div class="admin-container">
     <h2>Quản lý Đơn hàng</h2>
 
-    @* Hiển thị thông báo *@
+    @if (ViewBag.PendingReturnCount != null && ViewBag.PendingReturnCount > 0)
+    {
+        <div class="alert-counter">
+            <span>
+                <i class="glyphicon glyphicon-bell" style="font-size: 18px; margin-right: 5px;"></i>
+                CÓ <strong>@ViewBag.PendingReturnCount</strong> YÊU CẦU HOÀN TRẢ / ĐỔI HÀNG ĐANG CHỜ XỬ LÝ!
+            </span>
+            <a href="@Url.Action("Index", "Contact", new { area = "Admin" })" class="btn btn-warning btn-sm">
+                Đến trang Hỗ trợ xử lý ngay <i class="glyphicon glyphicon-arrow-right"></i>
+            </a>
+        </div>
+    }
+
     @if (!string.IsNullOrEmpty(Model.Message))
     {
         <div class="message @(Model.Message.Contains("thành công") ? "success" : "error")">
@@ -45,7 +87,22 @@
         </div>
     }
 
-    @* === 1. DANH SÁCH ĐƠN HÀNG === *@
+    @* === [MỚI] KHUNG TÌM KIẾM ĐƠN HÀNG === *@
+    <form method="get" action="@Url.Action("Index", "OrderAdmin")" class="search-box">
+        <input type="text" name="searchKeyword" class="form-control"
+               placeholder="Nhập Mã đơn hàng hoặc Tên khách hàng..."
+               value="@ViewBag.CurrentSearch" />
+
+        <button type="submit" class="btn btn-primary">
+            <i class="glyphicon glyphicon-search"></i> Tìm kiếm
+        </button>
+
+        @if (!string.IsNullOrEmpty(ViewBag.CurrentSearch as string))
+        {
+            <a href="@Url.Action("Index", "OrderAdmin")" class="btn btn-default">Xóa lọc</a>
+        }
+    </form>
+
     <h3>Danh sách Đơn hàng (@(Model.Orders?.Count() ?? 0) đơn)</h3>
     <table class="table table-bordered table-striped">
         <thead>
@@ -62,34 +119,54 @@
         <tbody>
             @if (Model.Orders != null && Model.Orders.Any())
             {
-               foreach (var order in Model.Orders)
+                foreach (var order in Model.Orders)
                 {
                     <tr>
                         <td>
-                            @* Link xem chi tiết đơn hàng *@
                             @Html.ActionLink(order.OrderId.ToString(), "Detail", "OrderAdmin", new { area = "Admin", id = order.OrderId }, new { @class = "order-detail-link" })
                         </td>
                         <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
                         <td>@order.CustomerName (@order.Username)</td>
-                        <td>
-                            @(order.PaymentMethod == "cod" ? "COD" : "Chuyển khoản")
-                        </td>
+                        <td>@(order.PaymentMethod == "cod" ? "COD" : "Chuyển khoản")</td>
                         <td>@order.FormattedTotalAmount</td>
 
-                        @* Form cập nhật trạng thái *@
                         <td>
+                            @{
+                                bool isLocked = order.Status == "completed" || order.Status == "cancelled" || order.Status == "4";
+                            }
+
                             @using (Html.BeginForm("UpdateStatus", "OrderAdmin", FormMethod.Post, new { @area = "Admin", @class = "status-form" }))
                             {
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="order_id" value="@order.OrderId" />
 
-                                <select name="status" onchange="this.form.submit()" class="form-control">
+                                <select name="status" onchange="this.form.submit()" class="form-control"
+                                        @(isLocked ? "disabled" : "")
+                                        style="@(isLocked ? "background-color: #eee; cursor: not-allowed;" : "")">
                                     <option value="pending" @(order.Status == "pending" ? "selected" : "")>Chờ xử lý</option>
                                     <option value="processing" @(order.Status == "processing" ? "selected" : "")>Đang xử lý</option>
                                     <option value="shipped" @(order.Status == "shipped" ? "selected" : "")>Đã giao hàng</option>
                                     <option value="completed" @(order.Status == "completed" ? "selected" : "")>Hoàn tất</option>
                                     <option value="cancelled" @(order.Status == "cancelled" ? "selected" : "")>Đã hủy</option>
                                 </select>
+
+                                if (isLocked)
+                                {
+                                    <small class="text-muted" style="display:block; margin-top:2px;">(Đã khóa)</small>
+                                }
+                            }
+
+                            @if (order.ReturnStatus == 1)
+                            {
+                                <div style="margin-top: 5px;"><span class="label label-danger">Khách yêu cầu hoàn trả</span></div>
+                            }
+                            else if (order.ReturnStatus == 2)
+                            {
+                                <div style="margin-top: 5px;"><span class="label label-warning">Đang chờ hàng về</span></div>
+                            }
+                            else if (order.ReturnStatus == 4)
+                            {
+                                <div style="margin-top: 5px;"><span class="label label-success">Đã hoàn tiền</span></div>
                             }
                         </td>
                         <td>
@@ -100,7 +177,7 @@
             }
             else
             {
-                <tr><td colspan="7" class="text-center">Không có đơn hàng nào.</td></tr>
+                <tr><td colspan="7" class="text-center">Không tìm thấy đơn hàng nào.</td></tr>
             }
         </tbody>
     </table>

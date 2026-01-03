@@ -2,6 +2,9 @@
 @{
     ViewBag.Title = "Hòm thư Hỗ trợ";
     Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var stMap = ViewBag.OrderStatusMap as Dictionary<int, string>;
+    var colorMap = ViewBag.OrderColorMap as Dictionary<int, string>;
 }
 
 <div class="row">
@@ -22,51 +25,62 @@
             <table class="table table-striped table-bordered table-hover" id="dataTables-contact">
                 <thead>
                     <tr>
-                        <th width="5%">TT</th>
-                        <th width="15%">Ngày gửi</th>
-                        <th width="20%">Họ tên</th>
+                        <th width="5%">ID</th>
+                        <th width="12%">Ngày gửi</th>
+                        <th width="18%">Họ tên</th>
                         <th>Nội dung</th>
-                        <th width="15%">Thao tác</th>
+                        <th width="15%" class="text-center">Trạng thái Đơn</th> @* CỘT MỚI *@
+                        <th width="10%">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var item in Model)
                     {
                         <tr class="@(item.IsRead ? "" : "warning")" style="@(item.IsRead ? "" : "font-weight:bold")">
-                            <td class="text-center">
-                                @if (item.Status == 0)
-                                {
-                                    <span class="label label-warning">Chờ xử lý</span>
-                                }
-                                else if (item.Status == 1)
-                                {
-                                    @* Đổi màu xanh lá cho "Đã trả lời" *@
-                                    <span class="label label-success">Đã trả lời</span>
-                                }
-                                else
-                                {
-                                    <span class="label label-default">Đã đóng</span>
-                                }
-                            </td>
+                            <td class="text-center">@item.Id</td>
                             <td>@(item.CreatedAt.HasValue ? item.CreatedAt.Value.ToString("dd/MM/yyyy HH:mm") : "")</td>
                             <td>
                                 @item.FullName <br />
                                 <small>@item.Email</small>
                             </td>
                             <td>
-                                @if (item.Message.Length > 40)
-                                {@item.Message.Substring(0, 40) <span>...</span> }
-                            else
-                            { @item.Message}
+                                @if (item.Message != null && item.Message.Length > 50)
+                                {
+                                    @item.Message.Substring(0, 50) <span>...</span>
+                                }
+                                else
+                                {
+                                    @item.Message
+                                }
                             </td>
-                            <td class="text-center">
-                                @* --- NÚT XEM CHI TIẾT & TRẢ LỜI (MỚI) --- *@
-                                <a href="@Url.Action("Detail", new { id = item.Id })" class="btn btn-primary btn-xs">
-                                    <i class="fa fa-reply"></i> Trả lời
-                                </a>
 
+                            @* CỘT TRẠNG THÁI ĐƠN HÀNG *@
+                            <td class="text-center">
+                                @{
+                                    string stText = "-";
+                                    string stColor = "default";
+                                    if (stMap != null && stMap.ContainsKey(item.Id))
+                                    {
+                                        stText = stMap[item.Id];
+                                        stColor = colorMap[item.Id];
+                                    }
+                                }
+                                @if (stText != "-")
+                                {
+                                    <span class="label label-@stColor" style="font-size: 11px; padding: 4px 8px;">@stText</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+
+                            <td class="text-center">
+                                <a href="@Url.Action("Detail", new { id = item.Id })" class="btn btn-primary btn-xs">
+                                    <i class="fa fa-reply"></i> Xem
+                                </a>
                                 <a href="@Url.Action("Delete", new { id = item.Id })" class="btn btn-danger btn-xs" onclick="return confirm('Xóa tin nhắn này?');">
-                                    <i class="fa fa-trash"></i> Xóa
+                                    <i class="fa fa-trash"></i>
                                 </a>
                             </td>
                         </tr>

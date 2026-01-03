@@ -1,0 +1,165 @@
+﻿@using PhoneStore_New.Models.ViewModels
+@model IEnumerable<ProductCardViewModel>
+
+@* CHỈ HIỂN THỊ KHI CÓ DỮ LIỆU GỢI Ý *@
+@if (Model != null && Model.Any())
+{
+    @* CSS RIÊNG CHO KHỐI NÀY (Để đảm bảo nó đẹp ở mọi trang) *@
+    <style>
+        .ai-recommendation-wrapper {
+            background-color: #fff8e1; /* Màu vàng nhạt nổi bật */
+            border: 1px dashed #f0c14b;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 30px auto;
+            max-width: 1400px; /* Giới hạn chiều rộng bằng container chính */
+            width: 98%;
+        }
+
+        .ai-title {
+            color: #d0011b;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 18px;
+            border-bottom: 1px solid #fcebb6;
+            padding-bottom: 10px;
+        }
+
+        /* GRID SYSTEM RIÊNG CHO PARTIAL VIEW */
+        .ai-grid-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -5px;
+        }
+
+        .ai-col {
+            width: 25%; /* Mặc định 4 cột */
+            padding: 5px;
+            margin-bottom: 10px;
+        }
+
+        @@media (max-width: 992px) { .ai-col { width: 33.33%; } }
+       @@media (max-width: 768px) { .ai-col { width: 50%; } }
+
+        /* PRODUCT CARD MINI */
+        .ai-card {
+            background: #fff;
+            border: 1px solid #fcebb6;
+            border-radius: 4px;
+            transition: all 0.2s;
+            position: relative;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 10px;
+        }
+
+        .ai-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateY(-3px);
+            border-color: #d0011b;
+        }
+
+        .ai-img-wrap {
+            position: relative;
+            padding-top: 100%; /* Vuông */
+            overflow: hidden;
+            display: block;
+        }
+
+        .ai-img-wrap img {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: contain;
+            padding: 15px;
+            transition: 0.3s;
+        }
+
+        .ai-card:hover img { transform: scale(1.05); }
+
+        .ai-info-wrap {
+            padding: 10px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ai-prod-name {
+            font-size: 13px;
+            color: #333;
+            margin: 0 0 5px;
+            height: 36px;
+            overflow: hidden;
+            line-height: 1.4;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .ai-prod-name:hover { color: #d0011b; }
+
+        .ai-price {
+            color: #d0011b;
+            font-size: 14px;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .ai-btn {
+            margin-top: auto;
+            width: 100%;
+            background: #fff;
+            color: #d0011b;
+            border: 1px solid #d0011b;
+            padding: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-align: center;
+            border-radius: 4px;
+            text-decoration: none;
+            display: block;
+            transition: 0.2s;
+        }
+        .ai-card:hover .ai-btn { background: #d0011b; color: #fff; }
+
+        .ai-badge {
+            position: absolute;
+            top: 0; left: 0;
+            background: #d0011b;
+            color: white;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: bold;
+            border-bottom-right-radius: 5px;
+            z-index: 10;
+        }
+    </style>
+
+    <div class="container ai-recommendation-wrapper">
+        <h4 class="ai-title">
+            <i class="glyphicon glyphicon-flash"></i> GỢI Ý RIÊNG CHO BẠN
+        </h4>
+        <div class="ai-grid-row">
+            @foreach (var p in Model)
+            {
+                <div class="ai-col">
+                    <div class="ai-card">
+                        <div class="ai-badge">AI PICK</div>
+
+                        <a href="@Url.Action("Detail", "Product", new { id = p.ProductId, area = "" })" class="ai-img-wrap">
+                            <img src="@Url.Content(p.ImageUrl ?? "~/Content/images/no-image.png")" alt="@p.Name">
+                        </a>
+
+                        <div class="ai-info-wrap">
+                            <a href="@Url.Action("Detail", "Product", new { id = p.ProductId, area = "" })" class="ai-prod-name">@p.Name</a>
+                            <span class="ai-price">@p.FormattedFinalPrice</span>
+                            <a href="@Url.Action("Detail", "Product", new { id = p.ProductId, area = "" })" class="ai-btn">XEM NGAY</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

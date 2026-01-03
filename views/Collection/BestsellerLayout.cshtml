@@ -1,254 +1,53 @@
 ﻿@using PhoneStore_New.Models.ViewModels
 @model IEnumerable<ProductCardViewModel>
-@{ Layout = "~/Views/Shared/_Layout.cshtml"; }
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var aiSuggestions = ViewBag.SuggestedProducts as List<ProductCardViewModel>;
+}
 
 @section styles {
     <style>
-        body {
-            background-color: #f5f5fa;
-        }
+        body { background-color: #f5f5fa; }
+        .container { width: 98%; max-width: 1400px; }
 
-        .container {
-            width: 98%;
-            max-width: 1400px;
-        }
+        .best-header { text-align: center; margin: 30px 0 40px 0; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-bottom: 3px solid #d0011b; }
+        .best-header h1 { color: #d0011b; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 10px 0; font-size: 28px; }
+        .best-header p { color: #666; margin: 0; font-size: 16px; }
 
-        /* Header riêng của trang Bestseller */
-        .best-header {
-            text-align: center;
-            margin: 30px 0 40px 0;
-            background: #fff;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            border-bottom: 3px solid #d0011b;
-        }
+        /* Styles copy từ file gốc của bạn */
+        .product-card { background: #fff; border: 1px solid #eee; border-radius: 4px; transition: all 0.2s; position: relative; height: 100%; display: flex; flex-direction: column; padding-bottom: 10px; }
+        .product-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1); transform: translateY(-3px); border-color: #d0011b; z-index: 5; }
+        .img-wrap { position: relative; padding-top: 100%; overflow: hidden; display: block; z-index: 1; }
+        .img-wrap img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: 15px; transition: 0.3s; }
+        .product-card:hover img { transform: scale(1.05); }
+        .info-wrap { padding: 10px; flex-grow: 1; display: flex; flex-direction: column; }
+        .prod-name { font-size: 14px; color: #333; margin: 0 0 5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 40px; text-decoration: none; font-weight: 600; }
+        .prod-name:hover { color: #d0011b; text-decoration: none; }
+        .price-box { min-height: 25px; margin-bottom: 5px; }
+        .price-final { color: #d0011b; font-size: 16px; font-weight: 700; display: block; }
+        .price-original { color: #999; font-size: 12px; text-decoration: line-through; margin-right: 5px; }
+        .btn-add-cart { margin-top: auto; width: 100%; background: #fff; color: #d0011b; border: 1px solid #d0011b; padding: 6px; font-size: 13px; font-weight: 600; text-align: center; border-radius: 4px; opacity: 0; transition: 0.2s; display: block; text-decoration: none; text-transform: uppercase; }
+        .product-card:hover .btn-add-cart { opacity: 1; background: #d0011b; color: #fff; }
 
-            .best-header h1 {
-                color: #d0011b;
-                font-weight: 800;
-                text-transform: uppercase;
-                letter-spacing: 1px;
-                margin: 0 0 10px 0;
-                font-size: 28px;
-            }
+        /* Bestseller specific */
+        .rank-badge { position: absolute; top: 0; left: 0; padding: 5px 12px; font-weight: 800; border-bottom-right-radius: 10px; border-top-left-radius: 4px; z-index: 10; box-shadow: 2px 2px 5px rgba(0,0,0,0.2); color: #fff; font-size: 12px; }
+        .rank-1 { background: linear-gradient(45deg, #FFD700, #FDB931); font-size: 14px; padding: 8px 15px; }
+        .rank-2 { background: linear-gradient(45deg, #C0C0C0, #9aa0a6); }
+        .rank-3 { background: linear-gradient(45deg, #CD7F32, #a05a2c); }
+        .rank-normal { background: #6c757d; font-size: 11px; }
+        .sold-container { margin: 5px 0 10px 0; background: #f0f0f0; border-radius: 10px; height: 18px; position: relative; overflow: hidden; }
+        .sold-bar { background: linear-gradient(90deg, #ff7e5f, #feb47b); height: 100%; border-radius: 10px; width: 0%; transition: width 1s ease-in-out; }
+        .sold-text { position: absolute; top: 0; left: 0; right: 0; bottom: 0; text-align: center; font-size: 10px; line-height: 18px; color: #444; font-weight: 700; text-shadow: 0 0 2px rgba(255,255,255,0.8); }
+        .fire-icon { color: #d0011b; margin-right: 2px; }
 
-            .best-header p {
-                color: #666;
-                margin: 0;
-                font-size: 16px;
-            }
+        /* Grid Layout */
+        .product-grid-row { display: flex; flex-wrap: wrap; margin: 0 -5px; }
+        .product-col { width: 25%; padding: 5px; margin-bottom: 20px; }
+        @@media (max-width: 992px) { .product-col { width: 33.33%; } }
+        @@media (max-width: 768px) { .product-col { width: 50%; } }
 
-        /* --- PRODUCT CARD STYLES (Đồng bộ với Home) --- */
-        .product-card {
-            background: #fff;
-            border: 1px solid #eee;
-            border-radius: 4px;
-            transition: all 0.2s;
-            position: relative;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            padding-bottom: 10px;
-        }
-
-            .product-card:hover {
-                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-                transform: translateY(-3px);
-                border-color: #d0011b;
-                z-index: 5;
-            }
-
-        .img-wrap {
-            position: relative;
-            padding-top: 100%;
-            overflow: hidden;
-            display: block;
-            z-index: 1;
-        }
-
-            .img-wrap img {
-                position: absolute;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                object-fit: contain;
-                padding: 15px;
-                transition: 0.3s;
-            }
-
-        .product-card:hover img {
-            transform: scale(1.05);
-        }
-
-        .info-wrap {
-            padding: 10px;
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .prod-name {
-            font-size: 14px;
-            color: #333;
-            margin: 0 0 5px;
-            line-height: 1.4;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            height: 40px;
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-            .prod-name:hover {
-                color: #d0011b;
-                text-decoration: none;
-            }
-
-        .price-box {
-            min-height: 25px;
-            margin-bottom: 5px;
-        }
-
-        .price-final {
-            color: #d0011b;
-            font-size: 16px;
-            font-weight: 700;
-            display: block;
-        }
-
-        .price-original {
-            color: #999;
-            font-size: 12px;
-            text-decoration: line-through;
-            margin-right: 5px;
-        }
-
-        /* Nút Mua Ngay đồng bộ */
-        .btn-add-cart {
-            margin-top: auto; /* Đẩy xuống đáy */
-            width: 100%;
-            background: #fff;
-            color: #d0011b;
-            border: 1px solid #d0011b;
-            padding: 6px;
-            font-size: 13px;
-            font-weight: 600;
-            text-align: center;
-            border-radius: 4px;
-            opacity: 0;
-            transition: 0.2s;
-            display: block;
-            text-decoration: none;
-            text-transform: uppercase;
-        }
-
-        .product-card:hover .btn-add-cart {
-            opacity: 1;
-            background: #d0011b;
-            color: #fff;
-        }
-
-        /* --- CÁC PHẦN RIÊNG CỦA BESTSELLER --- */
-
-        /* Huy hiệu Top 1, 2, 3 */
-        .rank-badge {
-            position: absolute;
-            top: 0;
-            left: 0;
-            padding: 5px 12px;
-            font-weight: 800;
-            border-bottom-right-radius: 10px;
-            border-top-left-radius: 4px;
-            z-index: 10;
-            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
-            color: #fff;
-            font-size: 12px;
-        }
-
-        .rank-1 {
-            background: linear-gradient(45deg, #FFD700, #FDB931);
-            font-size: 14px;
-            padding: 8px 15px;
-        }
-        /* Vàng */
-        .rank-2 {
-            background: linear-gradient(45deg, #C0C0C0, #9aa0a6);
-        }
-        /* Bạc */
-        .rank-3 {
-            background: linear-gradient(45deg, #CD7F32, #a05a2c);
-        }
-        /* Đồng */
-        .rank-normal {
-            background: #6c757d;
-            font-size: 11px;
-        }
-
-        /* Thanh trạng thái bán hàng */
-        .sold-container {
-            margin: 5px 0 10px 0;
-            background: #f0f0f0;
-            border-radius: 10px;
-            height: 18px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .sold-bar {
-            background: linear-gradient(90deg, #ff7e5f, #feb47b);
-            height: 100%;
-            border-radius: 10px;
-            width: 0%;
-            transition: width 1s ease-in-out;
-        }
-
-        .sold-text {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            text-align: center;
-            font-size: 10px;
-            line-height: 18px;
-            color: #444;
-            font-weight: 700;
-            text-shadow: 0 0 2px rgba(255,255,255,0.8);
-        }
-
-        .fire-icon {
-            color: #d0011b;
-            margin-right: 2px;
-        }
-
-        /* Grid Layout Fix */
-        .product-grid-row {
-            display: flex;
-            flex-wrap: wrap;
-            margin: 0 -5px;
-        }
-
-        .product-col {
-            width: 25%;
-            padding: 5px;
-            margin-bottom: 20px;
-        }
-
-        @@media (max-width: 992px) {
-            .product-col {
-                width: 33.33%;
-            }
-        }
-
-        @@media (max-width: 768px) {
-            .product-col {
-                width: 50%;
-            }
-        }
+        /* Badge discount for AI section */
+        .badge-discount { position: absolute; top: 10px; right: 10px; background: #ffe97a; color: #d0011b; font-size: 12px; font-weight: bold; padding: 3px 6px; border-radius: 4px; z-index: 10; }
     </style>
 }
 
@@ -258,13 +57,48 @@
         <p>Top sản phẩm bán chạy nhất tháng - Săn ngay kẻo lỡ!</p>
     </div>
 
+    @* ========================================================= *@
+    @* [MỚI] GỢI Ý RIÊNG CHO BẠN (AI) *@
+    @* ========================================================= *@
+    @if (aiSuggestions != null && aiSuggestions.Any())
+    {
+        <div style="margin-bottom: 40px; background: #fff; padding: 20px; border-radius: 8px; border: 1px dashed #d0011b;">
+            <h4 style="color: #d0011b; font-weight: 800; text-transform: uppercase; margin: 0 0 20px 0;">
+                <i class="glyphicon glyphicon-flash"></i> Gợi ý riêng cho bạn
+            </h4>
+            <div class="product-grid-row">
+                @foreach (var p in aiSuggestions)
+                {
+                    <div class="product-col">
+                        <div class="product-card" style="border-color: #ffcccb;">
+                            <div style="position: absolute; top: 0; left: 0; background: #d0011b; color: white; padding: 2px 8px; font-size: 10px; font-weight: bold; border-bottom-right-radius: 5px; z-index: 10;">AI PICK</div>
+                            @if (p.DiscountPercentage > 0)
+                            {<span class="badge-discount">-@p.DiscountPercentage%</span>}
+                            <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="img-wrap">
+                                <img src="@Url.Content(p.ImageUrl ?? "~/Content/images/no-image.png")" alt="@p.Name">
+                            </a>
+                            <div class="info-wrap">
+                                <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="prod-name">@p.Name</a>
+                                <div class="price-box">
+                                    <span class="price-final">@p.FinalPrice.ToString("N0")₫</span>
+                                    @if (p.DiscountPercentage > 0)
+                                    {<span class="price-original">@p.OriginalPrice.ToString("N0")₫</span>}
+                                </div>
+                                <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="btn-add-cart">MUA NGAY</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
     <div class="product-grid-row">
         @{ int rank = 1; }
         @foreach (var item in Model)
         {
             <div class="product-col">
                 <div class="product-card">
-                    @* Rank Badge *@
                     @if (rank == 1)
                     {<div class="rank-badge rank-1">TOP 1</div> }
                     else if (rank == 2)
@@ -274,15 +108,12 @@
                     else
                     { <div class="rank-badge rank-normal">#@rank</div>}
 
-                    @* Image *@
                     <a href="@Url.Action("Detail", "Product", new { id = item.ProductId })" class="img-wrap">
                         <img src="@Url.Content(item.ImageUrl ?? "~/Content/images/no-image.png")" alt="@item.Name" />
                     </a>
 
-                    @* Info *@
                     <div class="info-wrap">
                         <a href="@Url.Action("Detail", "Product", new { id = item.ProductId })" class="prod-name">@item.Name</a>
-
                         <div class="price-box">
                             <span class="price-final">@item.OriginalPrice.ToString("N0")₫</span>
                             @if (item.DiscountPercentage > 0)
@@ -291,10 +122,8 @@
                             }
                         </div>
 
-                        @* Sold Progress Bar *@
                         <div class="sold-container">
                             @{
-                                // Logic giả lập thanh % cho đẹp
                                 int percent = item.SoldQuantity > 100 ? 100 : (item.SoldQuantity < 5 ? 5 : item.SoldQuantity);
                                 if (rank == 1) { percent = 90; }
                                 else if (rank == 2) { percent = 75; }

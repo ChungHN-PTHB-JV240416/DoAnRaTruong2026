@@ -8,6 +8,9 @@
     DateTime startTime = ViewBag.StartTime ?? DateTime.Now;
     double secondsLeft = (endTime - DateTime.Now).TotalSeconds;
     if (secondsLeft < 0) { secondsLeft = 0; }
+
+    // AI Suggestions
+    var aiSuggestions = ViewBag.SuggestedProducts as List<ProductCardViewModel>;
 }
 
 @section styles {
@@ -16,16 +19,7 @@
         .container { width: 98%; max-width: 1400px; }
 
         /* HEADER FLASH SALE */
-        .flash-header {
-            background: linear-gradient(135deg, #d0011b 0%, #ff6b6b 100%);
-            color: #fff;
-            padding: 50px 20px;
-            text-align: center;
-            border-radius: 0 0 50px 50px;
-            box-shadow: 0 10px 30px rgba(208, 1, 27, 0.2);
-            margin-bottom: 40px;
-        }
-
+        .flash-header { background: linear-gradient(135deg, #d0011b 0%, #ff6b6b 100%); color: #fff; padding: 50px 20px; text-align: center; border-radius: 0 0 50px 50px; box-shadow: 0 10px 30px rgba(208, 1, 27, 0.2); margin-bottom: 40px; }
         .flash-title { font-size: 3rem; font-weight: 900; text-transform: uppercase; margin: 0; letter-spacing: 2px; text-shadow: 2px 2px 0 rgba(0,0,0,0.1); }
         .flash-subtitle { font-size: 1.2rem; margin-top: 10px; opacity: 0.9; }
 
@@ -67,6 +61,14 @@
 
         .empty-state { text-align: center; padding: 80px 0; color: #555; }
         .wait-icon { font-size: 80px; color: #ddd; margin-bottom: 20px; }
+
+        /* CSS Badge cho AI */
+        .badge-discount { position: absolute; top: 10px; right: 10px; background: #ffe97a; color: #d0011b; font-size: 12px; font-weight: bold; padding: 3px 6px; border-radius: 4px; z-index: 10; }
+        /* Style card thường để hiện AI gợi ý trong trang Sale */
+        .product-card-normal { border: 1px solid #eee; }
+        .product-card-normal:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1); border-color: #ccc; }
+        .btn-add-cart { margin-top: auto; width: 100%; background: #fff; color: #d0011b; border: 1px solid #d0011b; padding: 5px; font-size: 12px; font-weight: 600; text-align: center; border-radius: 4px; opacity: 0; transition: 0.2s; display: block; text-decoration: none; }
+        .product-card-normal:hover .btn-add-cart { opacity: 1; background: #d0011b; color: #fff; }
     </style>
 }
 
@@ -90,9 +92,7 @@
             <div class="product-grid-row">
                 @foreach (var item in Model)
                 {
-                    // --- FIX LỖI GIÁ ---
-                    decimal finalPrice = item.FinalPrice; // Đã được tính ở Controller
-                                                          // Nếu Controller chưa tính đúng, ta tính lại ở View để chắc chắn
+                    decimal finalPrice = item.FinalPrice;
                     if (item.DiscountPercentage > 0 && finalPrice >= item.OriginalPrice)
                     {
                         finalPrice = item.OriginalPrice * (1 - (decimal)item.DiscountPercentage / 100);
@@ -101,24 +101,19 @@
                     <div class="product-col">
                         <div class="product-card">
                             <span class="badge-flash">⚡ -@item.DiscountPercentage%</span>
-
                             <a href="@Url.Action("Detail", "Product", new { id = item.ProductId })" class="img-wrap">
                                 <img src="@Url.Content(item.ImageUrl ?? "~/Content/images/no-image.png")" alt="@item.Name">
                             </a>
-
                             <div class="info-wrap">
                                 <a href="@Url.Action("Detail", "Product", new { id = item.ProductId })" class="prod-name">@item.Name</a>
-
                                 <div class="price-box">
                                     <span class="price-final">@finalPrice.ToString("N0")₫</span>
                                     <span class="price-original">@item.OriginalPrice.ToString("N0")₫</span>
                                 </div>
-
                                 <div class="progress">
                                     <div class="progress-bar progress-bar-danger progress-bar-striped active" style="width: 85%;"></div>
                                 </div>
                                 <div style="font-size: 11px; color: #d0011b; margin-bottom: 5px; font-weight: 600;">🔥 Sắp hết hàng</div>
-
                                 <a href="@Url.Action("Detail", "Product", new { id = item.ProductId })" class="btn-flash-buy">MUA NGAY</a>
                             </div>
                         </div>
@@ -150,6 +145,39 @@ else
                 <p style="font-size:18px">Rất tiếc, đợt Flash Sale này đã đóng.</p>
             }
             <a href="@Url.Action("Index", "Home")" class="btn btn-primary btn-lg" style="margin-top:20px; border-radius:30px; padding:10px 40px;">Quay lại Trang chủ</a>
+        </div>
+    </div>
+}
+
+@* GỢI Ý MUA SẮM DƯỚI CÙNG *@
+@if (aiSuggestions != null && aiSuggestions.Any())
+{
+    <div class="container" style="margin-top: 50px;">
+        <h4 style="font-weight: 800; color: #333; margin-bottom: 20px; text-transform: uppercase; border-top: 1px solid #eee; padding-top: 20px;">
+            <i class="glyphicon glyphicon-star" style="color: #d0011b"></i> Có thể bạn quan tâm
+        </h4>
+        <div class="product-grid-row">
+            @foreach (var p in aiSuggestions)
+            {
+                <div class="product-col">
+                    <div class="product-card product-card-normal">
+                        @if (p.DiscountPercentage > 0)
+                        {<span class="badge-discount">-@p.DiscountPercentage%</span>}
+                        <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="img-wrap">
+                            <img src="@Url.Content(p.ImageUrl ?? "~/Content/images/no-image.png")" alt="@p.Name">
+                        </a>
+                        <div class="info-wrap">
+                            <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="prod-name">@p.Name</a>
+                            <div class="price-box">
+                                <span class="price-final">@p.FinalPrice.ToString("N0")₫</span>
+                                @if (p.DiscountPercentage > 0)
+                                {<span class="price-original">@p.OriginalPrice.ToString("N0")₫</span>}
+                            </div>
+                            <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="btn-add-cart">MUA NGAY</a>
+                        </div>
+                    </div>
+                </div>
+            }
         </div>
     </div>
 }

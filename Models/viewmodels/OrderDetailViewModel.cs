@@ -11,6 +11,13 @@ namespace PhoneStore_New.Models.ViewModels
         public string Status { get; set; }
         public string ShippingAddress { get; set; }
         public string PaymentMethod { get; set; }
+
+        // [BỔ SUNG] Trạng thái hoàn trả (Fix lỗi logic hiển thị)
+        public int? ReturnStatus { get; set; }
+
+        // [BỔ SUNG] Đường dẫn ảnh hóa đơn (Fix lỗi Detail.cshtml không tìm thấy)
+        public string BillImageUrl { get; set; }
+
         public List<OrderItemDetailViewModel> Items { get; set; }
 
         public OrderDetailViewModel()

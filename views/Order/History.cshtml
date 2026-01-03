@@ -4,216 +4,279 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<style>
-    /* CSS Layout Dashboard (Đồng bộ Profile) */
-    .profile-wrapper {
-        margin-top: 30px;
-        margin-bottom: 60px;
-    }
-
-    /* Menu bên trái */
-    .list-group-item {
-        border-radius: 0;
-        border-left: 3px solid transparent;
-        transition: 0.2s;
-        color: #555;
-    }
-
-        .list-group-item:hover {
-            background-color: #f9f9f9;
-            color: #333;
+@section styles {
+    <style>
+        body {
+            background-color: #f5f5fa;
         }
 
-        .list-group-item.active {
-            background-color: #fff;
-            color: #d0011b;
-            border-color: #ddd;
-            border-left: 3px solid #d0011b;
-            font-weight: bold;
-            z-index: 2;
+        .container {
+            width: 98%;
+            max-width: 1400px;
         }
 
-    .list-group-item-danger {
-        color: #d9534f;
-    }
-
-        .list-group-item-danger:hover {
-            background-color: #f2dede;
-            color: #a94442;
+        .profile-wrapper {
+            margin-top: 30px;
+            margin-bottom: 60px;
+            display: flex;
+            gap: 30px;
         }
 
-    /* Nội dung bên phải */
-    .profile-content {
-        background: #fff;
-        border: 1px solid #e1e1e1;
-        border-radius: 4px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-    }
+        /* Menu trái */
+        .sidebar-menu {
+            width: 280px;
+            flex-shrink: 0;
+        }
 
-    .profile-header {
-        padding: 15px 20px;
-        border-bottom: 1px solid #eee;
-        background: #fcfcfc;
-    }
+        .list-group-item {
+            border: none;
+            padding: 15px 20px;
+            color: #555;
+            font-weight: 600;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            transition: 0.2s;
+        }
 
-        .profile-header h3 {
-            margin: 0;
-            font-size: 18px;
-            text-transform: uppercase;
-            color: #333;
+            .list-group-item:hover {
+                background-color: #e9ecef;
+                color: #333;
+                text-decoration: none;
+            }
+
+            .list-group-item.active {
+                background-color: #fff;
+                color: #d0011b;
+                border-left: 4px solid #d0011b;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            }
+
+            .list-group-item i {
+                margin-right: 10px;
+                width: 20px;
+                text-align: center;
+            }
+
+        .list-group-item-danger {
+            color: #dc3545;
+        }
+
+            .list-group-item-danger:hover {
+                background-color: #ffeaea;
+                color: #bd2130;
+            }
+
+        /* Nội dung phải */
+        .profile-content {
+            flex-grow: 1;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .profile-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #eee;
+            background: #fff;
+        }
+
+            .profile-header h3 {
+                margin: 0;
+                font-size: 20px;
+                text-transform: uppercase;
+                color: #333;
+                font-weight: 800;
+            }
+
+        .profile-body {
+            padding: 30px;
+        }
+
+        /* Bảng */
+        .table-orders thead th {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            color: #495057;
             font-weight: 700;
+            text-transform: uppercase;
+            font-size: 13px;
         }
 
-    .profile-body {
-        padding: 20px;
-    }
+        .table-orders tbody td {
+            vertical-align: middle;
+            padding: 15px;
+            font-size: 14px;
+        }
 
-    /* Table Styles */
-    .table-orders thead th {
-        background-color: #f8f8f8;
-        border-bottom: 2px solid #ddd;
-        color: #555;
-    }
+        /* Labels */
+        .label-status {
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+        }
 
-    .table-orders tbody td {
-        vertical-align: middle;
-    }
+        .label-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
 
-    /* Status Labels */
-    .label-status {
-        font-size: 85%;
-        padding: 5px 10px;
-        border-radius: 12px;
-    }
+        .label-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
 
-    .label-pending {
-        background-color: #ffecb3;
-        color: #8a6d3b;
-    }
+        .label-shipping {
+            background-color: #cce5ff;
+            color: #004085;
+        }
 
-    .label-shipping {
-        background-color: #d1ecf1;
-        color: #0c5460;
-    }
+        .label-completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
 
-    .label-completed {
-        background-color: #d4edda;
-        color: #155724;
-    }
+        .label-cancelled {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
 
-    .label-cancelled {
-        background-color: #f8d7da;
-        color: #721c24;
-    }
+        .btn-action {
+            padding: 6px 15px;
+            font-size: 13px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
 
-    .btn-action {
-        padding: 5px 10px;
-        font-size: 12px;
-        border-radius: 3px;
-        margin-right: 5px;
-    }
-</style>
+        @@media (max-width: 768px) {
+            .profile-wrapper {
+                flex-direction: column;
+            }
 
-<div class="container profile-wrapper">
-    <div class="row">
-        @* === CỘT TRÁI: MENU === *@
-        <div class="col-md-3">
-            <div class="list-group shadow-sm">
+            .sidebar-menu {
+                width: 100%;
+            }
+        }
+    </style>
+}
+
+<div class="container">
+    <div class="profile-wrapper">
+        @* MENU TRÁI *@
+        <div class="sidebar-menu">
+            <div class="list-group">
                 <a href="@Url.Action("Index", "Profile")" class="list-group-item">
                     <i class="glyphicon glyphicon-user"></i> Thông tin tài khoản
                 </a>
-
-                @* ĐANG ACTIVE *@
                 <a href="@Url.Action("History", "Order")" class="list-group-item active">
                     <i class="glyphicon glyphicon-list-alt"></i> Lịch sử đơn hàng
+                </a>
+
+                @* [ĐÃ BỔ SUNG] Link Hộp thư hỗ trợ *@
+                <a href="@Url.Action("MyTickets", "Profile")" class="list-group-item">
+                    <i class="glyphicon glyphicon-envelope"></i> Hộp thư hỗ trợ
                 </a>
 
                 <a href="@Url.Action("ChangePassword", "Profile")" class="list-group-item">
                     <i class="glyphicon glyphicon-lock"></i> Đổi mật khẩu
                 </a>
-
                 <a href="javascript:document.getElementById('logoutForm').submit()" class="list-group-item list-group-item-danger">
                     <i class="glyphicon glyphicon-log-out"></i> Đăng xuất
                 </a>
             </div>
         </div>
 
-        @* === CỘT PHẢI: DANH SÁCH ĐƠN HÀNG === *@
-        <div class="col-md-9">
-            <div class="profile-content">
-                <div class="profile-header">
-                    <h3><i class="glyphicon glyphicon-list"></i> Danh sách đơn hàng</h3>
-                </div>
-                <div class="profile-body">
+        @* NỘI DUNG PHẢI *@
+        <div class="profile-content">
+            <div class="profile-header">
+                <h3><i class="glyphicon glyphicon-list"></i> Danh sách đơn hàng</h3>
+            </div>
+            <div class="profile-body">
 
-                    @if (!string.IsNullOrEmpty(Model.Message))
-                    {
-                        <div class="alert @(Model.Message.Contains("thành công") ? "alert-success" : "alert-warning") alert-dismissible">
-                            <button type="button" class="close" data-dismiss="alert">&times;</button>
-                            @Model.Message
-                        </div>
-                    }
+                @if (TempData["Message"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible">
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        <i class="glyphicon glyphicon-ok"></i> @TempData["Message"]
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible">
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        <i class="glyphicon glyphicon-warning-sign"></i> @TempData["Error"]
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.Message))
+                {
+                    <div class="alert alert-info alert-dismissible">
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        @Model.Message
+                    </div>
+                }
 
-                    @if (Model.Orders != null && Model.Orders.Any())
-                    {
-                        <div class="table-responsive">
-                            <table class="table table-hover table-orders">
-                                <thead>
+                @if (Model.Orders != null && Model.Orders.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover table-orders">
+                            <thead>
+                                <tr>
+                                    <th>Mã ĐH</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Tổng tiền</th>
+                                    <th class="text-center">Trạng thái</th>
+                                    <th class="text-right">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in Model.Orders)
+                                {
                                     <tr>
-                                        <th>Mã ĐH</th>
-                                        <th>Ngày đặt</th>
-                                        <th>Tổng tiền</th>
-                                        <th class="text-center">Trạng thái</th>
-                                        <th class="text-right">Hành động</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var order in Model.Orders)
-                                    {
-                                        <tr>
-                                            <td><strong>#@order.OrderId</strong></td>
-                                            <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
-                                            <td style="color: #d0011b; font-weight: bold;">@order.FormattedTotalAmount</td>
-                                            <td class="text-center">
-                                                @{
-                                                    string statusClass = "label-default";
-                                                    string statusText = order.Status;
-                                                    if (order.Status == "pending") { statusClass = "label-pending"; statusText = "Chờ xử lý"; }
-                                                    else if (order.Status == "shipping") { statusClass = "label-shipping"; statusText = "Đang giao"; }
-                                                    else if (order.Status == "completed") { statusClass = "label-completed"; statusText = "Hoàn thành"; }
-                                                    else if (order.Status == "cancelled") { statusClass = "label-cancelled"; statusText = "Đã hủy"; }
-                                                }
-                                                <span class="label @statusClass">@statusText</span>
-                                            </td>
-                                            <td class="text-right">
-                                                <a href="@Url.Action("Detail", "Order", new { id = order.OrderId })" class="btn btn-info btn-action">
-                                                    <i class="glyphicon glyphicon-eye-open"></i> Xem
-                                                </a>
+                                        <td><strong>#@order.OrderId</strong></td>
+                                        <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td style="color: #d0011b; font-weight: 700;">@order.FormattedTotalAmount</td>
+                                        <td class="text-center">
+                                            @{
+                                                string statusClass = "label-default";
+                                                string statusText = order.Status;
+                                                string st = order.Status != null ? order.Status.ToLower() : "";
+                                                int rStatus = order.ReturnStatus ?? 0;
 
-                                                @if (order.CanCancel)
-                                                {
-                                                    <a href="@Url.Action("Cancel", "Order", new { id = order.OrderId })"
-                                                       class="btn btn-danger btn-action"
-                                                       onclick="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này?');">
-                                                        <i class="glyphicon glyphicon-remove"></i> Hủy
-                                                    </a>
-                                                }
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="text-center" style="padding: 40px;">
-                            <i class="glyphicon glyphicon-file" style="font-size: 50px; color: #eee;"></i>
-                            <p class="text-muted" style="margin-top: 15px;">Bạn chưa có đơn hàng nào.</p>
-                            <a href="@Url.Action("Index", "Home")" class="btn btn-primary">Mua sắm ngay</a>
-                        </div>
-                    }
-                </div>
+                                                if (rStatus == 1) { statusClass = "label-pending"; statusText = "Yêu cầu hoàn hàng"; }
+                                                else if (rStatus == 2) { statusClass = "label-cancelled"; statusText = "Chờ gửi hàng"; }
+                                                else if (rStatus == 4) { statusClass = "label-completed"; statusText = "Đã hoàn tiền"; }
+                                                else if (rStatus == -1) { statusClass = "label-cancelled"; statusText = "Hoàn hàng bị từ chối"; }
+
+                                                else if (st == "pending" || st == "0") { statusClass = "label-pending"; statusText = "Chờ xử lý"; }
+                                                else if (st == "1") { statusClass = "label-info"; statusText = "Đã xác nhận"; }
+                                                else if (st == "shipping" || st == "2") { statusClass = "label-shipping"; statusText = "Đang giao"; }
+                                                else if (st == "completed" || st == "3") { statusClass = "label-completed"; statusText = "Hoàn thành"; }
+                                                else if (st == "cancelled" || st == "4") { statusClass = "label-cancelled"; statusText = "Đã hủy"; }
+                                                else if (st == "5") { statusClass = "label-cancelled"; statusText = "Yêu cầu hủy"; }
+                                            }
+                                            <span class="label-status @statusClass">@statusText</span>
+                                        </td>
+                                        <td class="text-right">
+                                            <a href="@Url.Action("Detail", "Order", new { id = order.OrderId })" class="btn btn-info btn-action">
+                                                <i class="glyphicon glyphicon-eye-open"></i> Xem
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center" style="padding: 60px;">
+                        <i class="glyphicon glyphicon-file" style="font-size: 60px; color: #eee; margin-bottom:20px; display:block;"></i>
+                        <p class="text-muted" style="font-size:16px;">Bạn chưa có đơn hàng nào.</p>
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-primary" style="margin-top:10px;">Mua sắm ngay</a>
+                    </div>
+                }
             </div>
         </div>
     </div>

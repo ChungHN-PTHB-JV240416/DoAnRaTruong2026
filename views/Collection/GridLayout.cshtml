@@ -1,7 +1,12 @@
 ﻿@model IEnumerable<PhoneStore_New.Models.Product>
+@using PhoneStore_New.Models.ViewModels
+
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = ViewBag.Title ?? "Danh sách sản phẩm";
+
+    // Lấy danh sách gợi ý từ Controller
+    var aiSuggestions = ViewBag.SuggestedProducts as List<ProductCardViewModel>;
 }
 
 @section styles {
@@ -60,6 +65,47 @@
             <li class="active">@ViewBag.Title</li>
         </ol>
     </div>
+
+    @* ========================================================= *@
+    @* [MỚI] KHỐI HIỂN THỊ GỢI Ý AI (CHÈN VÀO ĐÂY) *@
+    @* ========================================================= *@
+    @if (aiSuggestions != null && aiSuggestions.Any())
+    {
+        <div style="margin-bottom: 30px; background-color: #fff8e1; padding: 20px; border-radius: 8px; border: 1px dashed #f0c14b;">
+            <h4 style="color: #d0011b; font-weight: 800; text-transform: uppercase; margin-top: 0;">
+                <i class="glyphicon glyphicon-flash"></i> Gợi ý riêng cho bạn
+            </h4>
+            <div class="product-grid-row">
+                @foreach (var p in aiSuggestions)
+                {
+                    <div class="product-col">
+                        <div class="product-card" style="border-color: #f0c14b;">
+                            <div style="position: absolute; top: 0; left: 0; background: #d0011b; color: white; padding: 2px 8px; font-size: 10px; font-weight: bold; border-bottom-right-radius: 5px; z-index: 10;">
+                                AI PICK
+                            </div>
+
+                            @if (p.DiscountPercentage > 0)
+                            {<span class="badge-discount">-@p.DiscountPercentage%</span>}
+
+                            <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="img-wrap">
+                                <img src="@Url.Content(p.ImageUrl ?? "~/Content/images/no-image.png")" alt="@p.Name">
+                            </a>
+                            <div class="info-wrap">
+                                <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="prod-name">@p.Name</a>
+                                <div class="price-box">
+                                    <span class="price-final">@p.FinalPrice.ToString("N0")₫</span>
+                                    @if (p.DiscountPercentage > 0)
+                                    {<span class="price-original">@p.OriginalPrice.ToString("N0")₫</span>}
+                                </div>
+                                <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="btn-add-cart">MUA NGAY</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    @* ========================================================= *@
 
     @if (Model != null && Model.Any())
     {

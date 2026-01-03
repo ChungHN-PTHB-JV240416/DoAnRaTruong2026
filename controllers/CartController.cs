@@ -11,22 +11,79 @@ namespace PhoneStore_New.Controllers
     {
         private readonly PhoneStoreDBEntities db = new PhoneStoreDBEntities();
 
-        // Helper lấy User ID
+        // Helper lấy User ID hiện tại (kể cả khi mất Session)
         private int? GetCurrentUserId()
         {
             if (Session["UserId"] != null && int.TryParse(Session["UserId"].ToString(), out int uid)) return uid;
+
+            // Fallback: Nếu Session mất nhưng Cookie Auth vẫn còn
+            if (User.Identity.IsAuthenticated)
+            {
+                var user = db.Users.FirstOrDefault(u => u.Username == User.Identity.Name);
+                if (user != null) return user.UserId;
+            }
             return null;
         }
 
-        // Helper lấy Giỏ hàng từ Session
+        // =========================================================
+        // HÀM LẤY GIỎ HÀNG (ĐÃ SỬA LỖI ?? 1)
+        // =========================================================
         private List<CartItem> GetSessionCart()
         {
             var cart = Session["Cart"] as List<CartItem>;
-            if (cart == null) { cart = new List<CartItem>(); Session["Cart"] = cart; }
+
+            // Nếu Session chưa có hoặc rỗng
+            if (cart == null)
+            {
+                cart = new List<CartItem>();
+
+                // KIỂM TRA: Nếu người dùng đã đăng nhập -> Lấy lại giỏ hàng từ Database
+                var userId = GetCurrentUserId();
+                if (userId != null)
+                {
+                    var dbItems = db.Carts.Where(c => c.UserId == userId).ToList();
+
+                    if (dbItems.Any())
+                    {
+                        // Xác định xem user có phải VIP không để tính lại giá
+                        bool isVip = false;
+                        var user = db.Users.Find(userId);
+                        if (user != null && user.user_type == "vip") isVip = true;
+
+                        foreach (var item in dbItems)
+                        {
+                            var product = db.Products.Find(item.ProductId);
+                            if (product != null)
+                            {
+                                // Tính toán lại giá (để đảm bảo giá cập nhật mới nhất)
+                                decimal finalPrice = product.Price * (1m - (product.DiscountPercentage ?? 0) / 100m);
+                                if (isVip && product.vip_price.HasValue && product.vip_price < product.Price)
+                                {
+                                    finalPrice = product.vip_price.Value;
+                                }
+
+                                cart.Add(new CartItem
+                                {
+                                    ProductId = item.ProductId,
+                                    Name = product.Name,
+                                    Price = finalPrice,
+                                    ImageUrl = product.ImageUrl,
+                                    // SỬA Ở ĐÂY: Xóa "?? 1" vì item.Quantity trong DB là int (không null)
+                                    Quantity = item.Quantity
+                                });
+                            }
+                        }
+                    }
+                }
+
+                // Lưu ngược lại vào Session
+                Session["Cart"] = cart;
+            }
+
             return cart;
         }
 
-        // Helper đồng bộ DB
+        // Helper đồng bộ DB (Lưu giỏ hàng vào Database)
         private void SyncToDb(int productId, int quantity)
         {
             var userId = GetCurrentUserId();
@@ -45,14 +102,12 @@ namespace PhoneStore_New.Controllers
             db.SaveChanges();
         }
 
-        // === ĐÂY LÀ HÀM BẠN ĐANG THIẾU ===
         // GET: /Cart/Index
         public ActionResult Index()
         {
             var cart = GetSessionCart();
-            return View(cart); // Nó sẽ tìm file ở /Views/Cart/Index.cshtml
+            return View(cart);
         }
-        // =================================
 
         [HttpPost]
         public ActionResult AddToCart(int productId, int quantity = 1)
@@ -62,6 +117,17 @@ namespace PhoneStore_New.Controllers
 
             // Tính giá
             bool isVip = Session["UserType"] != null && "vip".Equals(Session["UserType"].ToString(), StringComparison.OrdinalIgnoreCase);
+            // Nếu Session chưa có UserType (do mới login lại), check lại DB cho chắc
+            if (User.Identity.IsAuthenticated && Session["UserType"] == null)
+            {
+                var uid = GetCurrentUserId();
+                if (uid != null)
+                {
+                    var u = db.Users.Find(uid);
+                    if (u != null && u.user_type == "vip") isVip = true;
+                }
+            }
+
             decimal finalPrice = product.Price * (1m - (product.DiscountPercentage ?? 0) / 100m);
             if (isVip && product.vip_price.HasValue && product.vip_price < product.Price) finalPrice = product.vip_price.Value;
 
@@ -83,7 +149,6 @@ namespace PhoneStore_New.Controllers
             SyncToDb(productId, newQty);
 
             TempData["Message"] = "Đã thêm vào giỏ hàng!";
-            // Nếu thêm từ trang chủ thì ở lại trang chủ, nếu không thì về giỏ hàng
             if (Request.UrlReferrer != null && !Request.UrlReferrer.ToString().Contains("Cart"))
                 return Redirect(Request.UrlReferrer.ToString());
 

@@ -42,7 +42,8 @@ namespace PhoneStore_New.Controllers
                                 OrderId = o.OrderId,
                                 OrderDate = o.OrderDate,
                                 TotalAmount = o.TotalAmount,
-                                Status = o.Status
+                                Status = o.Status,
+                                ReturnStatus = o.ReturnStatus
                             })
                             .ToList();
             var viewModel = new OrderHistoryViewModel { Orders = orders, Message = (TempData["Message"] as string) ?? message };
@@ -71,6 +72,7 @@ namespace PhoneStore_New.Controllers
                 OrderDate = order.OrderDate,
                 TotalAmount = order.TotalAmount,
                 Status = order.Status,
+                ReturnStatus = order.ReturnStatus,
                 ShippingAddress = order.ShippingAddress,
                 PaymentMethod = order.PaymentMethod,
                 Items = order.OrderItems.Select(oi => new OrderItemDetailViewModel
@@ -84,19 +86,49 @@ namespace PhoneStore_New.Controllers
             return View(viewModel);
         }
 
-        // 3. Hủy đơn hàng
+        // 3a. Hủy đơn hàng (Logic cũ - Hủy trực tiếp nếu pending)
         public ActionResult Cancel(int id)
         {
             var userId = GetCurrentUserId();
-            var order = db.Orders.FirstOrDefault(o => o.OrderId == id && o.UserId == userId);
+            var order = db.Orders.Include(o => o.User).FirstOrDefault(o => o.OrderId == id && o.UserId == userId);
 
             if (order != null && order.Status == "pending")
             {
-                // Hoàn lại tồn kho
+                string customerUsername = order.User != null ? order.User.Username : "Khách hàng";
+
+                // [RESTOCK] Hoàn lại tồn kho + Ghi Log
                 foreach (var item in order.OrderItems)
                 {
                     var product = db.Products.Find(item.ProductId);
-                    if (product != null) product.StockQuantity += item.Quantity;
+                    if (product != null)
+                    {
+                        // 1. Cộng kho
+                        product.StockQuantity = product.StockQuantity + item.Quantity;
+
+                        // 2. Ghi ProductLogs
+                        var log = new ProductLog
+                        {
+                            ProductId = product.ProductId,
+                            ActionType = "Nhập (Khách hủy đơn)",
+                            LogDescription = $"[{customerUsername}] hoàn đơn (Tự hủy) - Đơn hàng #{id}",
+                            UpdatedBy = customerUsername,
+                            CreatedAt = DateTime.Now
+                        };
+                        db.ProductLogs.Add(log);
+
+                        // 3. [MỚI] Ghi StockTransactions (Lịch sử kho)
+                        var trans = new StockTransaction
+                        {
+                            ProductId = product.ProductId,
+                            SupplierId = null,
+                            UserId = userId, // Khách hàng là người thực hiện
+                            Quantity = item.Quantity,
+                            Type = 1, // Nhập
+                            Note = $"Khách tự hủy đơn #{id}",
+                            CreatedAt = DateTime.Now
+                        };
+                        db.StockTransactions.Add(trans);
+                    }
                 }
 
                 order.Status = "cancelled";
@@ -111,10 +143,52 @@ namespace PhoneStore_New.Controllers
             return RedirectToAction("History");
         }
 
-        // =========================================================================
-        // 4. CHỨC NĂNG THANH TOÁN VNPAY & CẬP NHẬT THANH TOÁN
-        // =========================================================================
+        // 3b. GỬI YÊU CẦU HỦY ĐƠN (Logic mới - dùng Modal)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult RequestCancelOrder(int orderId, string reason)
+        {
+            var userId = GetCurrentUserId();
+            var order = db.Orders.FirstOrDefault(o => o.OrderId == orderId && o.UserId == userId);
 
+            if (order == null)
+            {
+                TempData["Message"] = "Không tìm thấy đơn hàng.";
+                return RedirectToAction("History");
+            }
+
+            string st = order.Status ?? "";
+            if (st == "shipping" || st == "2" || st == "completed" || st == "3" || st == "cancelled" || st == "4")
+            {
+                TempData["Message"] = "Đơn hàng đang giao hoặc đã hoàn tất, không thể hủy.";
+            }
+            else if (st == "5")
+            {
+                TempData["Message"] = "Bạn đã gửi yêu cầu hủy rồi.";
+            }
+            else
+            {
+                order.Status = "5";
+                order.UserCancelReason = reason;
+
+                var contactTicket = new Contact
+                {
+                    UserId = userId,
+                    Message = $"[YÊU CẦU HỦY ĐƠN HÀNG #{orderId}]\n--------------------\nLý do: {reason}",
+                    CreatedAt = DateTime.Now,
+                    Status = 0,
+                    IsRead = false
+                };
+                db.Contacts.Add(contactTicket);
+
+                db.SaveChanges();
+                TempData["Message"] = "Đã gửi yêu cầu hủy thành công. Vui lòng chờ Admin xác nhận.";
+            }
+
+            return RedirectToAction("Detail", new { id = orderId });
+        }
+
+        // 4. Update Payment & VNPAY
         [HttpPost]
         public ActionResult UpdatePaymentMethod(int orderId, string paymentMethod)
         {
@@ -127,23 +201,18 @@ namespace PhoneStore_New.Controllers
                 return RedirectToAction("Detail", new { id = orderId });
             }
 
-            // 1. Cập nhật phương thức thanh toán mới
             order.PaymentMethod = paymentMethod;
             db.SaveChanges();
 
-            // 2. Điều hướng xử lý tiếp theo
             if (paymentMethod == "vnpay")
             {
-                // Nếu chọn VNPAY -> Chuyển sang trang thanh toán (Giữ nguyên Session Cart phòng khi lỗi)
                 return RedirectToAction("PayWithVnpay", new { id = orderId });
             }
             else
             {
-                // Nếu chọn COD -> Xóa Session giỏ hàng ngay lập tức (Vì coi như đã chốt đơn thành công)
                 Session.Remove("Cart");
                 Session.Remove("VoucherCode");
                 Session.Remove("DiscountAmount");
-
                 TempData["Message"] = "Đã chuyển sang thanh toán tiền mặt (COD). Đơn hàng đã được xác nhận.";
                 return RedirectToAction("Detail", new { id = orderId });
             }
@@ -175,12 +244,9 @@ namespace PhoneStore_New.Controllers
 
             long amount = (long)(order.TotalAmount * 100);
             vnpay.AddRequestData("vnp_Amount", amount.ToString());
-
             vnpay.AddRequestData("vnp_CreateDate", DateTime.Now.ToString("yyyyMMddHHmmss"));
             vnpay.AddRequestData("vnp_CurrCode", "VND");
-
             vnpay.AddRequestData("vnp_IpAddr", "127.0.0.1");
-
             vnpay.AddRequestData("vnp_Locale", "vn");
             vnpay.AddRequestData("vnp_OrderInfo", "Thanh toan don hang " + order.OrderId);
             vnpay.AddRequestData("vnp_OrderType", "other");
@@ -224,11 +290,9 @@ namespace PhoneStore_New.Controllers
                         {
                             order.Status = "paid";
                             db.SaveChanges();
-
                             Session.Remove("Cart");
                             Session.Remove("VoucherCode");
                             Session.Remove("DiscountAmount");
-
                             TempData["Message"] = "Thanh toán VNPAY thành công!";
                         }
                     }

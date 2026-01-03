@@ -30,6 +30,12 @@ namespace PhoneStore_New.Models
         public string BillImageUrl { get; set; }
         public string voucher_code { get; set; }
         public decimal discount_amount { get; set; }
+        public string UserCancelReason { get; set; }
+        public string AdminRejectReason { get; set; }
+        public string ReturnReason { get; set; }
+        public string ReturnImage { get; set; }
+        public Nullable<System.DateTime> ReturnRequestDate { get; set; }
+        public Nullable<int> ReturnStatus { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<OrderItem> OrderItems { get; set; }

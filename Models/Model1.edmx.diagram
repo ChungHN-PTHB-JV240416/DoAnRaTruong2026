@@ -47,6 +47,7 @@
         <AssociationConnector Association="PhoneStoreDBModel.FK__StockTran__Produ__467D75B8" />
         <AssociationConnector Association="PhoneStoreDBModel.FK__StockTran__Suppl__477199F1" />
         <AssociationConnector Association="PhoneStoreDBModel.FK_StockTransactions_Users" />
+        <AssociationConnector Association="PhoneStoreDBModel.FK_Contacts_Users" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

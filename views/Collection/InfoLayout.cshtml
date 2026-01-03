@@ -1,92 +1,45 @@
 ﻿@model PhoneStore_New.Models.NavbarItem
-@{ Layout = "~/Views/Shared/_Layout.cshtml"; }
+@using PhoneStore_New.Models.ViewModels
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // AI Suggestions
+    var aiSuggestions = ViewBag.SuggestedProducts as List<ProductCardViewModel>;
+}
 
 @section styles {
     <style>
         /* Hero Section Gradient */
-        .info-hero {
-            background: linear-gradient(135deg, #2c3e50 0%, #000000 100%); /* Màu tối sang trọng */
-            color: white;
-            padding: 100px 0 80px;
-            text-align: center;
-            margin-bottom: 50px;
-            position: relative;
-            clip-path: polygon(0 0, 100% 0, 100% 85%, 50% 100%, 0 85%); /* Cắt vát */
-        }
-
-            .info-hero h1 {
-                font-size: 3.5rem;
-                font-weight: 800;
-                margin-bottom: 15px;
-                text-transform: uppercase;
-                letter-spacing: 2px;
-            }
-
-            .info-hero p {
-                font-size: 1.2rem;
-                opacity: 0.8;
-                font-weight: 300;
-            }
+        .info-hero { background: linear-gradient(135deg, #2c3e50 0%, #000000 100%); color: white; padding: 100px 0 80px; text-align: center; margin-bottom: 50px; position: relative; clip-path: polygon(0 0, 100% 0, 100% 85%, 50% 100%, 0 85%); }
+        .info-hero h1 { font-size: 3.5rem; font-weight: 800; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 2px; }
+        .info-hero p { font-size: 1.2rem; opacity: 0.8; font-weight: 300; }
 
         /* Nội dung chính */
-        .info-content {
-            max-width: 900px;
-            margin: 0 auto 60px;
-            font-size: 16px;
-            line-height: 1.8;
-            color: #444;
-            background: #fff;
-            padding: 40px;
-            border-radius: 8px;
-            box-shadow: 0 5px 25px rgba(0,0,0,0.05);
-        }
+        .info-content { max-width: 900px; margin: 0 auto 60px; font-size: 16px; line-height: 1.8; color: #444; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 5px 25px rgba(0,0,0,0.05); }
 
-        /* Các ô tính năng (Feature Box) */
-        .info-features {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 50px;
-            border-top: 1px solid #eee;
-            padding-top: 40px;
-            flex-wrap: wrap;
-        }
+        /* Các ô tính năng */
+        .info-features { display: flex; justify-content: space-between; margin-top: 50px; border-top: 1px solid #eee; padding-top: 40px; flex-wrap: wrap; }
+        .feature-box { flex: 1; min-width: 200px; text-align: center; padding: 20px; }
+        .feature-box i { font-size: 40px; color: #d0011b; margin-bottom: 20px; background: #fff5f5; width: 80px; height: 80px; line-height: 80px; border-radius: 50%; transition: 0.3s; }
+        .feature-box:hover i { background: #d0011b; color: #fff; transform: translateY(-5px); }
+        .feature-box h4 { font-weight: 700; text-transform: uppercase; font-size: 16px; margin-bottom: 10px; }
+        .feature-box p { font-size: 14px; color: #777; }
 
-        .feature-box {
-            flex: 1;
-            min-width: 200px;
-            text-align: center;
-            padding: 20px;
-        }
-
-            .feature-box i {
-                font-size: 40px;
-                color: #d0011b; /* Màu đỏ chủ đạo */
-                margin-bottom: 20px;
-                background: #fff5f5;
-                width: 80px;
-                height: 80px;
-                line-height: 80px;
-                border-radius: 50%;
-                transition: 0.3s;
-            }
-
-            .feature-box:hover i {
-                background: #d0011b;
-                color: #fff;
-                transform: translateY(-5px);
-            }
-
-            .feature-box h4 {
-                font-weight: 700;
-                text-transform: uppercase;
-                font-size: 16px;
-                margin-bottom: 10px;
-            }
-
-            .feature-box p {
-                font-size: 14px;
-                color: #777;
-            }
+        /* Grid Suggestion */
+        .product-grid-row { display: flex; flex-wrap: wrap; margin: 0 -5px; }
+        .product-col { width: 25%; padding: 5px; margin-bottom: 10px; }
+        @@media (max-width: 768px) { .product-col { width: 50%; } }
+        .product-card { background: #fff; border: 1px solid #eee; border-radius: 4px; transition: all 0.2s; position: relative; height: 100%; display: flex; flex-direction: column; padding-bottom: 10px; }
+        .product-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1); transform: translateY(-3px); border-color: #d0011b; z-index: 5; }
+        .img-wrap { position: relative; padding-top: 100%; overflow: hidden; display: block; z-index: 1; }
+        .img-wrap img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: 15px; transition: 0.3s; }
+        .product-card:hover img { transform: scale(1.05); }
+        .info-wrap { padding: 10px; flex-grow: 1; display: flex; flex-direction: column; }
+        .prod-name { font-size: 13px; color: #333; margin: 0 0 5px; height: 36px; overflow: hidden; line-height: 1.4; font-weight: 600; text-decoration: none; }
+        .prod-name:hover { color: #d0011b; }
+        .price-final { color: #d0011b; font-size: 14px; font-weight: 700; display: block; }
+        .btn-add-cart { margin-top: auto; width: 100%; background: #fff; color: #d0011b; border: 1px solid #d0011b; padding: 4px; font-size: 11px; font-weight: 600; text-align: center; border-radius: 4px; opacity: 0; transition: 0.2s; display: block; text-decoration: none; }
+        .product-card:hover .btn-add-cart { opacity: 1; background: #d0011b; color: #fff; }
     </style>
 }
 
@@ -123,4 +76,35 @@
             </div>
         </div>
     </div>
+
+    @* ========================================================= *@
+    @* [MỚI] GỢI Ý SẢN PHẨM Ở CUỐI TRANG INFO *@
+    @* ========================================================= *@
+    @if (aiSuggestions != null && aiSuggestions.Any())
+    {
+        <div style="margin-bottom: 50px; max-width: 900px; margin-left: auto; margin-right: auto;">
+            <h4 style="font-weight: 800; color: #555; margin-bottom: 20px; text-transform: uppercase; text-align: center; border-top: 1px solid #ddd; padding-top: 30px;">
+                <i class="glyphicon glyphicon-gift" style="color: #d0011b"></i> Dành riêng cho bạn
+            </h4>
+            <div class="product-grid-row">
+                @foreach (var p in aiSuggestions)
+                {
+                    <div class="product-col">
+                        <div class="product-card">
+                            <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="img-wrap">
+                                <img src="@Url.Content(p.ImageUrl ?? "~/Content/images/no-image.png")" alt="@p.Name">
+                            </a>
+                            <div class="info-wrap">
+                                <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="prod-name">@p.Name</a>
+                                <div class="price-box">
+                                    <span class="price-final">@p.FormattedFinalPrice</span>
+                                </div>
+                                <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="btn-add-cart">XEM NGAY</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
 </div>

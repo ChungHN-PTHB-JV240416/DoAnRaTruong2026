@@ -25,15 +25,21 @@ namespace PhoneStore_New.Controllers
             // Fallback: Cố gắng lấy ID từ User.Identity nếu Session bị mất
             if (User.Identity.IsAuthenticated && !string.IsNullOrEmpty(User.Identity.Name))
             {
+                // Trường hợp Identity lưu ID
                 if (int.TryParse(User.Identity.Name, out int uid))
                 {
                     Session["UserId"] = uid;
                     return uid;
                 }
+                // Trường hợp Identity lưu Username
                 using (var db = new PhoneStoreDBEntities())
                 {
                     var u = db.Users.FirstOrDefault(x => x.Username == User.Identity.Name);
-                    if (u != null) return u.UserId;
+                    if (u != null)
+                    {
+                        Session["UserId"] = u.UserId;
+                        return u.UserId;
+                    }
                 }
             }
             return 0;
@@ -71,7 +77,8 @@ namespace PhoneStore_New.Controllers
                     SubtotalAmount = subtotal,
                     VoucherCode = appliedVoucherCode,
                     DiscountAmount = discountAmount,
-                    TotalAmount = totalAmount
+                    TotalAmount = totalAmount,
+                    PaymentMethod = "cod" // Mặc định chọn COD
                 };
 
                 return View(viewModel);
@@ -142,7 +149,8 @@ namespace PhoneStore_New.Controllers
                             PaymentMethod = model.PaymentMethod,
                             BillImageUrl = billImageUrl,
                             OrderDate = DateTime.Now,
-                            Status = "pending", // Mặc định là chờ xử lý
+                            // Lưu trạng thái "pending" để khớp logic với UserController
+                            Status = "pending",
                             voucher_code = appliedVoucherCode ?? "",
                             discount_amount = discountAmount
                         };
@@ -159,7 +167,7 @@ namespace PhoneStore_New.Controllers
                                 Quantity = item.Quantity,
                                 PriceAtOrder = item.Price
                             });
-                            // Trừ tồn kho trực tiếp bằng SQL cho nhanh
+                            // Trừ tồn kho trực tiếp bằng SQL
                             db.Database.ExecuteSqlCommand("UPDATE Products SET StockQuantity = StockQuantity - @p0 WHERE ProductId = @p1", item.Quantity, item.ProductId);
                         }
 
@@ -178,16 +186,16 @@ namespace PhoneStore_New.Controllers
                         transaction.Commit();
 
                         // ========================================================
-                        // QUAN TRỌNG: LOGIC XỬ LÝ SESSION GIỎ HÀNG
+                        // LOGIC XỬ LÝ SESSION GIỎ HÀNG & CHUYỂN HƯỚNG
                         // ========================================================
 
-                        // Nếu là VNPAY: CHƯA XÓA SESSION GIỎ HÀNG VỘI (Để lỡ thanh toán lỗi còn quay lại được)
+                        // Nếu là VNPAY: Giữ Session để lỡ lỗi còn quay lại, chuyển sang Order/PayWithVnpay
                         if (model.PaymentMethod == "vnpay")
                         {
                             return RedirectToAction("PayWithVnpay", "Order", new { id = newOrder.OrderId });
                         }
 
-                        // Nếu là COD hoặc Chuyển khoản: XÓA LUÔN
+                        // Nếu là COD hoặc Chuyển khoản: XÓA Session và hoàn tất
                         Session.Remove("Cart");
                         Session.Remove("VoucherCode");
                         Session.Remove("DiscountAmount");

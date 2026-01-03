@@ -1,100 +1,46 @@
 ﻿@model IEnumerable<PhoneStore_New.Models.Order>
+@using PhoneStore_New.Models.ViewModels
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = "Lịch sử mua hàng";
+
+    // AI Suggestions
+    var aiSuggestions = ViewBag.SuggestedProducts as List<ProductCardViewModel>;
 }
 
 @section styles {
     <style>
-        body {
-            background-color: #f5f5fa;
-        }
+        body { background-color: #f5f5fa; }
+        .container { width: 98%; max-width: 1400px; }
+        .history-container { background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-top: 30px; min-height: 500px; margin-bottom: 40px; }
+        .page-header { margin: 0 0 30px 0; border-bottom: 2px solid #eee; padding-bottom: 15px; font-weight: 800; color: #333; text-transform: uppercase; }
+        .table-custom { width: 100%; border-collapse: collapse; }
+        .table-custom th { background: #f8f9fa; color: #555; font-weight: 700; padding: 15px; text-align: left; border-bottom: 2px solid #ddd; }
+        .table-custom td { padding: 15px; border-bottom: 1px solid #eee; vertical-align: middle; color: #333; }
+        .table-custom tr:hover { background-color: #fafafa; }
+        .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; text-transform: uppercase; display: inline-block; }
+        .status-pending { background-color: #fff3cd; color: #856404; }
+        .status-shipping { background-color: #cce5ff; color: #004085; }
+        .status-completed { background-color: #d4edda; color: #155724; }
+        .status-cancelled { background-color: #f8d7da; color: #721c24; }
+        .total-price { color: #d0011b; font-weight: 700; font-size: 15px; }
 
-        .container {
-            width: 98%;
-            max-width: 1400px;
-        }
-
-        .history-container {
-            background: #fff;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            margin-top: 30px;
-            min-height: 500px;
-        }
-
-        .page-header {
-            margin: 0 0 30px 0;
-            border-bottom: 2px solid #eee;
-            padding-bottom: 15px;
-            font-weight: 800;
-            color: #333;
-            text-transform: uppercase;
-        }
-
-        /* Table Styles */
-        .table-custom {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-            .table-custom th {
-                background: #f8f9fa;
-                color: #555;
-                font-weight: 700;
-                padding: 15px;
-                text-align: left;
-                border-bottom: 2px solid #ddd;
-            }
-
-            .table-custom td {
-                padding: 15px;
-                border-bottom: 1px solid #eee;
-                vertical-align: middle;
-                color: #333;
-            }
-
-            .table-custom tr:hover {
-                background-color: #fafafa;
-            }
-
-        /* Status Badges */
-        .status-badge {
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            display: inline-block;
-        }
-
-        .status-pending {
-            background-color: #fff3cd;
-            color: #856404;
-        }
-        /* Vàng */
-        .status-shipping {
-            background-color: #cce5ff;
-            color: #004085;
-        }
-        /* Xanh dương */
-        .status-completed {
-            background-color: #d4edda;
-            color: #155724;
-        }
-        /* Xanh lá */
-        .status-cancelled {
-            background-color: #f8d7da;
-            color: #721c24;
-        }
-        /* Đỏ */
-
-        .total-price {
-            color: #d0011b;
-            font-weight: 700;
-            font-size: 15px;
-        }
+        /* CSS Bổ sung cho AI Suggestion */
+        .product-grid-row { display: flex; flex-wrap: wrap; margin: 0 -5px; }
+        .product-col { width: 25%; padding: 5px; margin-bottom: 10px; }
+        @@media (max-width: 768px) { .product-col { width: 50%; } }
+        .product-card { background: #fff; border: 1px solid #eee; border-radius: 4px; transition: all 0.2s; position: relative; height: 100%; display: flex; flex-direction: column; padding-bottom: 10px; }
+        .product-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1); transform: translateY(-3px); border-color: #d0011b; z-index: 5; }
+        .img-wrap { position: relative; padding-top: 100%; overflow: hidden; display: block; z-index: 1; }
+        .img-wrap img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: 15px; transition: 0.3s; }
+        .product-card:hover img { transform: scale(1.05); }
+        .info-wrap { padding: 10px; flex-grow: 1; display: flex; flex-direction: column; }
+        .prod-name { font-size: 13px; color: #333; margin: 0 0 5px; height: 36px; overflow: hidden; line-height: 1.4; font-weight: 600; text-decoration: none; }
+        .prod-name:hover { color: #d0011b; }
+        .price-final { color: #d0011b; font-size: 14px; font-weight: 700; display: block; }
+        .btn-add-cart { margin-top: auto; width: 100%; background: #fff; color: #d0011b; border: 1px solid #d0011b; padding: 4px; font-size: 11px; font-weight: 600; text-align: center; border-radius: 4px; opacity: 0; transition: 0.2s; display: block; text-decoration: none; }
+        .product-card:hover .btn-add-cart { opacity: 1; background: #d0011b; color: #fff; }
+        .badge-discount { position: absolute; top: 10px; right: 10px; background: #ffe97a; color: #d0011b; font-size: 10px; font-weight: bold; padding: 2px 4px; border-radius: 4px; z-index: 10; }
     </style>
 }
 
@@ -143,7 +89,6 @@
                                 </td>
                                 <td class="total-price">@order.TotalAmount.ToString("N0")₫</td>
                                 <td class="text-center">
-                                    @* Nếu bạn có trang chi tiết đơn hàng thì dẫn link vào đây *@
                                     <a href="#" class="btn btn-xs btn-default" title="Xem chi tiết"><i class="glyphicon glyphicon-eye-open"></i></a>
                                 </td>
                             </tr>
@@ -153,4 +98,37 @@
             </div>
         }
     </div>
+
+    @* ========================================================= *@
+    @* [MỚI] GỢI Ý MUA LẠI / MUA THÊM *@
+    @* ========================================================= *@
+    @if (aiSuggestions != null && aiSuggestions.Any())
+    {
+        <div style="margin-bottom: 50px;">
+            <h4 style="font-weight: 800; color: #333; margin-bottom: 20px; text-transform: uppercase;">
+                <i class="glyphicon glyphicon-refresh" style="color: #d0011b"></i> Dựa trên lịch sử mua hàng
+            </h4>
+            <div class="product-grid-row">
+                @foreach (var p in aiSuggestions)
+                {
+                    <div class="product-col">
+                        <div class="product-card">
+                            @if (p.DiscountPercentage > 0)
+                            {<span class="badge-discount">-@p.DiscountPercentage%</span>}
+                            <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="img-wrap">
+                                <img src="@Url.Content(p.ImageUrl ?? "~/Content/images/no-image.png")" alt="@p.Name">
+                            </a>
+                            <div class="info-wrap">
+                                <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="prod-name">@p.Name</a>
+                                <div class="price-box">
+                                    <span class="price-final">@p.FinalPrice.ToString("N0")₫</span>
+                                </div>
+                                <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="btn-add-cart">MUA NGAY</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
 </div>

@@ -6,7 +6,7 @@
 }
 
 <style>
-    .order-info, .customer-info, .payment-info, .item-list {
+    .order-info, .customer-info, .payment-info, .item-list, .return-request-box {
         margin-bottom: 20px;
         padding: 15px;
         border: 1px solid #ddd;
@@ -29,21 +29,105 @@
         width: 50px;
         height: auto;
     }
+
+    /* Style mới cho khung hoàn hàng */
+    .return-request-box {
+        border-color: #d9534f;
+        background-color: #fff;
+    }
+
+    .return-header {
+        color: #d9534f;
+        font-weight: bold;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+    }
 </style>
 
 <div class="admin-container">
     <a href="@Url.Action("Index", "OrderAdmin", new { area = "Admin" })" class="btn btn-default btn-sm mb-3">← Quay lại danh sách đơn hàng</a>
     <h2>Chi tiết Đơn hàng #@Model.OrderId</h2>
 
+    @* === THÔNG BÁO TỪ CONTROLLER === *@
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-info">@TempData["Message"]</div>
+    }
+
+    @* === [MỚI] KHUNG XỬ LÝ HOÀN HÀNG (CHỈ HIỆN KHI CÓ YÊU CẦU) === *@
+    @if (Model.ReturnStatus != null && Model.ReturnStatus != 0)
+    {
+        <div class="return-request-box">
+            <h3 class="return-header"><i class="glyphicon glyphicon-bullhorn"></i> YÊU CẦU HOÀN TRẢ / ĐỔI HÀNG</h3>
+
+            <div class="row">
+                <div class="col-md-7">
+                    <p><strong>Ngày gửi yêu cầu:</strong> @(Model.ReturnRequestDate.HasValue ? Model.ReturnRequestDate.Value.ToString("dd/MM/yyyy HH:mm") : "N/A")</p>
+                    <p><strong>Lý do khách báo:</strong></p>
+                    <div class="alert alert-warning">
+                        @Model.ReturnReason
+                    </div>
+
+                    <p>
+                        <strong>Trạng thái xử lý:</strong>
+                        @if (Model.ReturnStatus == 1)
+                        {<span class="label label-warning" style="font-size:100%">Mới gửi yêu cầu</span> }
+                        else if (Model.ReturnStatus == 2)
+                        { <span class="label label-info" style="font-size:100%">Đã duyệt - Chờ hàng về</span> }
+                        else if (Model.ReturnStatus == -1)
+                        { <span class="label label-default" style="font-size:100%">Đã từ chối</span> }
+                        else if (Model.ReturnStatus == 4)
+                        { <span class="label label-success" style="font-size:100%">Đã hoàn tiền</span>}
+                    </p>
+                </div>
+
+                <div class="col-md-5">
+                    <strong>Hình ảnh minh chứng:</strong><br />
+                    @if (!string.IsNullOrEmpty(Model.ReturnImage))
+                    {
+                        <a href="@Url.Content(Model.ReturnImage)" target="_blank">
+                            <img src="@Url.Content(Model.ReturnImage)" style="max-width: 100%; border: 1px solid #ddd; padding: 5px; border-radius: 4px;" />
+                        </a>
+                        <div class="text-center"><small>(Click để xem ảnh lớn)</small></div>
+                    }
+                    else
+                    {
+                        <span class="text-muted">Khách không gửi kèm ảnh.</span>
+                    }
+                </div>
+            </div>
+
+            <hr />
+
+            @* CÁC NÚT THAO TÁC ADMIN *@
+            <div class="text-right">
+                @if (Model.ReturnStatus == 1) // Nếu mới yêu cầu -> Duyệt hoặc Từ chối
+                {
+                    <a href="@Url.Action("ApproveReturn", "OrderAdmin", new { id = Model.OrderId, area = "Admin" })" class="btn btn-success" onclick="return confirm('Xác nhận ĐỒNG Ý cho khách hoàn hàng?');">
+                        <i class="glyphicon glyphicon-ok"></i> Duyệt yêu cầu
+                    </a>
+                    <a href="@Url.Action("RejectReturn", "OrderAdmin", new { id = Model.OrderId, area = "Admin" })" class="btn btn-danger" onclick="return confirm('Xác nhận TỪ CHỐI yêu cầu này?');">
+                        <i class="glyphicon glyphicon-remove"></i> Từ chối
+                    </a>
+                }
+                else if (Model.ReturnStatus == 2) // Nếu đã duyệt -> Xác nhận hoàn tiền
+                {
+                    <p class="text-info"><i class="glyphicon glyphicon-info-sign"></i> Hãy kiểm tra hàng khách gửi về. Nếu OK, bấm nút dưới để hoàn tất.</p>
+                    <a href="@Url.Action("ConfirmRefund", "OrderAdmin", new { id = Model.OrderId, area = "Admin" })" class="btn btn-primary btn-lg" onclick="return confirm('Xác nhận đã nhận hàng và hoàn tiền cho khách? Hành động này không thể hoàn tác.');">
+                        <i class="glyphicon glyphicon-usd"></i> Đã nhận hàng & Hoàn tiền
+                    </a>
+                }
+            </div>
+        </div>
+    }
+
     @* === 1. THÔNG TIN ĐƠN HÀNG VÀ KHÁCH HÀNG === *@
     <div class="row">
         <div class="col-md-6">
             <div class="order-info">
-                @* OrderDate là DateTime non-nullable *@
                 <h3>Thông tin Đơn hàng</h3>
                 <p><strong>Ngày đặt:</strong> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
-
-                @* TotalAmount là decimal non-nullable *@
                 <p><strong>Tổng tiền:</strong> @Model.TotalAmount.ToString("N0") VNĐ</p>
                 <p><strong>Trạng thái:</strong> @Model.Status</p>
                 <p><strong>Địa chỉ giao hàng:</strong> @Model.ShippingAddress</p>
@@ -94,13 +178,8 @@
                 {
                     <tr>
                         <td>@(item.Product?.Name ?? "Sản phẩm không rõ")</td>
-
-                        @* SỬA LỖI: Bỏ .Value *@
                         <td>@item.PriceAtOrder.ToString("N0") VNĐ</td>
-
                         <td>@item.Quantity</td>
-
-                        @* SỬA LỖI: Bỏ .Value *@
                         <td>@((item.PriceAtOrder * item.Quantity).ToString("N0")) VNĐ</td>
                     </tr>
                 }
@@ -108,4 +187,3 @@
         </table>
     </div>
 </div>
-

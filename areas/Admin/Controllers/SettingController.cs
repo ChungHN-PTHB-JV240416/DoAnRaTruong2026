@@ -29,8 +29,8 @@ namespace PhoneStore_New.Areas.Admin.Controllers
         new SelectListItem { Value = "2", Text = "Trang Săn Sale (Flash Sale)" },
         
         // --- SỬA 2 DÒNG NÀY ---
-        new SelectListItem { Value = "5", Text = "Trang Quảng bá Sản phẩm (Promo/Landing)" }, // Cũ là List
-        new SelectListItem { Value = "4", Text = "Trang Chăm sóc khách hàng (Support)" },     // Cũ là Gallery
+        new SelectListItem { Value = "5", Text = "Trang Quảng bá Sản phẩm (Promo/Landing)" }, 
+        new SelectListItem { Value = "4", Text = "Trang Chăm sóc khách hàng (Support)" },     
         // ----------------------
 
         new SelectListItem { Value = "1", Text = "Trang Thông tin (Text đơn giản)" },

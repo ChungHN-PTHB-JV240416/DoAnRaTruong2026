@@ -4,112 +4,154 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<style>
-    /* CSS Layout Dashboard (Giữ nguyên) */
-    .profile-wrapper {
-        margin-top: 30px;
-        margin-bottom: 60px;
-    }
-
-    .list-group-item {
-        border-radius: 0;
-        border-left: 3px solid transparent;
-        transition: 0.2s;
-        color: #555;
-    }
-
-        .list-group-item:hover {
-            background-color: #f9f9f9;
-            color: #333;
+@section styles {
+    <style>
+        body {
+            background-color: #f5f5fa;
         }
 
-        .list-group-item.active {
-            background-color: #fff;
-            color: #d0011b;
-            border-color: #ddd;
-            border-left: 3px solid #d0011b;
-            font-weight: bold;
-            z-index: 2;
+        .container {
+            width: 98%;
+            max-width: 1400px;
         }
 
-    .list-group-item-danger {
-        color: #d9534f;
-    }
-
-        .list-group-item-danger:hover {
-            background-color: #f2dede;
-            color: #a94442;
+        .profile-wrapper {
+            margin-top: 30px;
+            margin-bottom: 60px;
+            display: flex;
+            gap: 30px;
         }
 
-    .profile-content {
-        background: #fff;
-        border: 1px solid #e1e1e1;
-        border-radius: 4px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-    }
+        /* Menu trái (Dùng chung style với History) */
+        .sidebar-menu {
+            width: 280px;
+            flex-shrink: 0;
+        }
 
-    .profile-header {
-        padding: 15px 20px;
-        border-bottom: 1px solid #eee;
-        background: #fcfcfc;
-    }
+        .list-group-item {
+            border: none;
+            padding: 15px 20px;
+            color: #555;
+            font-weight: 600;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            transition: 0.2s;
+        }
 
-        .profile-header h3 {
-            margin: 0;
-            font-size: 18px;
-            text-transform: uppercase;
+            .list-group-item:hover {
+                background-color: #e9ecef;
+                color: #333;
+                text-decoration: none;
+            }
+
+            .list-group-item.active {
+                background-color: #fff;
+                color: #d0011b;
+                border-left: 4px solid #d0011b;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            }
+
+        .list-group-item-danger {
+            color: #dc3545;
+        }
+
+        .profile-content {
+            flex-grow: 1;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .profile-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #eee;
+            background: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .profile-header h3 {
+                margin: 0;
+                font-size: 20px;
+                text-transform: uppercase;
+                color: #333;
+                font-weight: 800;
+            }
+
+        .profile-body {
+            padding: 30px;
+        }
+
+        .info-group {
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #eee;
+            padding-bottom: 15px;
+        }
+
+            .info-group:last-child {
+                border-bottom: none;
+            }
+
+        .info-label {
+            font-weight: 700;
+            color: #555;
+            width: 140px;
+            display: inline-block;
+        }
+
+        .table-detail th {
+            background: #f8f9fa;
+            border-bottom: 2px solid #eee;
             color: #333;
             font-weight: 700;
         }
 
-    .profile-body {
-        padding: 30px;
-    }
+        .total-highlight {
+            font-size: 20px;
+            color: #d0011b;
+            font-weight: 800;
+        }
 
-    .info-group {
-        margin-bottom: 20px;
-        border-bottom: 1px dashed #eee;
-        padding-bottom: 15px;
-    }
+        .payment-update-box {
+            background-color: #e8f4fd;
+            padding: 20px;
+            border: 1px solid #bfe1f9;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
 
-    .info-label {
-        font-weight: bold;
-        color: #666;
-        width: 150px;
-        display: inline-block;
-    }
+        .radio-label {
+            margin-right: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #0056b3;
+        }
 
-    .table-detail th {
-        background: #f9f9f9;
-    }
+        .btn-return-disabled {
+            background-color: #eee;
+            color: #888;
+            border: 1px solid #ddd;
+            cursor: not-allowed;
+        }
 
-    .total-highlight {
-        font-size: 18px;
-        color: #d0011b;
-        font-weight: bold;
-    }
+        @@media (max-width: 768px) {
+            .profile-wrapper {
+                flex-direction: column;
+            }
 
-    /* CSS mới cho phần chọn thanh toán */
-    .payment-update-box {
-        background-color: #f0f8ff;
-        padding: 15px;
-        border: 1px solid #b0e0e6;
-        border-radius: 5px;
-        margin-top: 10px;
-    }
+            .sidebar-menu {
+                width: 100%;
+            }
+        }
+    </style>
+}
 
-    .radio-label {
-        margin-right: 20px;
-        font-weight: normal;
-        cursor: pointer;
-    }
-</style>
-
-<div class="container profile-wrapper">
-    <div class="row">
-        @* === CỘT TRÁI: MENU === *@
-        <div class="col-md-3">
-            <div class="list-group shadow-sm">
+<div class="container">
+    <div class="profile-wrapper">
+        <div class="sidebar-menu">
+            <div class="list-group">
                 <a href="@Url.Action("Index", "Profile")" class="list-group-item">
                     <i class="glyphicon glyphicon-user"></i> Thông tin tài khoản
                 </a>
@@ -125,89 +167,91 @@
             </div>
         </div>
 
-        @* === CỘT PHẢI: CHI TIẾT ĐƠN HÀNG === *@
-        <div class="col-md-9">
-            <div class="profile-content">
-                <div class="profile-header">
-                    <h3><i class="glyphicon glyphicon-file"></i> Chi tiết đơn hàng #@Model.OrderId</h3>
-                </div>
-                <div class="profile-body">
+        <div class="profile-content">
+            <div class="profile-header">
+                <h3><i class="glyphicon glyphicon-file"></i> Chi tiết đơn #@Model.OrderId</h3>
+                <span style="font-size: 14px; color: #777;">Ngày đặt: @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</span>
+            </div>
+            <div class="profile-body">
 
-                    @if (TempData["Message"] != null)
-                    {
-                        <div class="alert alert-info">@TempData["Message"]</div>
-                    }
+                @if (TempData["Message"] != null)
+                {
+                    <div class="alert alert-info"><i class="glyphicon glyphicon-info-sign"></i> @TempData["Message"]</div>
+                }
 
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="info-group">
-                                <span class="info-label"><i class="glyphicon glyphicon-calendar"></i> Ngày đặt:</span>
-                                <span>@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</span>
-                            </div>
-
-                            @* === PHẦN CHỌN PHƯƠNG THỨC THANH TOÁN (LOGIC MỚI) === *@
-                            <div class="info-group">
-                                <span class="info-label"><i class="glyphicon glyphicon-credit-card"></i> Thanh toán:</span>
-
-                                @if (Model.Status == "pending")
-                                {
-                                    using (Html.BeginForm("UpdatePaymentMethod", "Order", FormMethod.Post))
-                                    {
-                                        @Html.Hidden("orderId", Model.OrderId)
-                                        <div class="payment-update-box">
-                                            <div style="margin-bottom: 10px;">
-                                                <label class="radio-label">
-                                                    <input type="radio" name="paymentMethod" value="cod" @(Model.PaymentMethod == "cod" ? "checked" : "")>
-                                                    Tiền mặt (COD)
-                                                </label>
-                                                <label class="radio-label">
-                                                    <input type="radio" name="paymentMethod" value="vnpay" @(Model.PaymentMethod == "vnpay" ? "checked" : "")>
-                                                    VNPAY
-                                                </label>
-                                            </div>
-                                            <button type="submit" class="btn btn-sm btn-primary">Cập nhật & Thanh toán</button>
-                                        </div>
-                                    }
-                                }
-                                else
-                                {
-                                    // Đã thanh toán hoặc hủy thì hiện text tĩnh
-                                    string methodText = "Không xác định";
-                                    if (Model.PaymentMethod == "cod") { methodText = "Tiền mặt (COD)"; }
-                                    else if (Model.PaymentMethod == "vnpay") { methodText = "VNPAY"; }
-                                    else if (Model.PaymentMethod == "transfer") { methodText = "Chuyển khoản"; }
-
-                                    <span>@methodText</span>
-                                }
-                            </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="info-group">
+                            <span class="info-label"><i class="glyphicon glyphicon-user"></i> Người nhận:</span>
+                            @* Nếu Model có tên người nhận thì hiện, tạm thời để trống hoặc lấy từ User *@
+                            <span>(Chính chủ)</span>
                         </div>
 
-                        <div class="col-md-6">
-                            <div class="info-group">
-                                <span class="info-label"><i class="glyphicon glyphicon-map-marker"></i> Giao tới:</span>
-                                <span>@Model.ShippingAddress</span>
-                            </div>
-                            <div class="info-group">
-                                <span class="info-label"><i class="glyphicon glyphicon-info-sign"></i> Trạng thái:</span>
-                                @{
-                                    string statusText = Model.Status;
-                                    string color = "#333";
-                                    if (Model.Status == "pending") { statusText = "Chờ thanh toán"; color = "#f0ad4e"; }
-                                    else if (Model.Status == "cancelled") { statusText = "Đã hủy"; color = "#d9534f"; }
-                                    else if (Model.Status == "paid" || Model.Status == "completed") { statusText = "Đã thanh toán"; color = "#5cb85c"; }
+                        <div class="info-group">
+                            <span class="info-label"><i class="glyphicon glyphicon-credit-card"></i> Thanh toán:</span>
+                            @if (Model.Status == "pending" || Model.Status == "0")
+                            {
+                                using (Html.BeginForm("UpdatePaymentMethod", "Order", FormMethod.Post))
+                                {
+                                    @Html.Hidden("orderId", Model.OrderId)
+                                    <div class="payment-update-box">
+                                        <div style="margin-bottom: 15px;">
+                                            <label class="radio-label"><input type="radio" name="paymentMethod" value="cod" @(Model.PaymentMethod == "cod" ? "checked" : "")> Tiền mặt (COD)</label>
+                                            <label class="radio-label"><input type="radio" name="paymentMethod" value="vnpay" @(Model.PaymentMethod == "vnpay" ? "checked" : "")> VNPAY</label>
+                                        </div>
+                                        <button type="submit" class="btn btn-sm btn-primary">Cập nhật & Thanh toán ngay</button>
+                                    </div>
                                 }
-                                <strong style="color: @color">@statusText</strong>
-                            </div>
+                            }
+                            else
+                            {
+                                string methodText = "Không xác định";
+                                if (Model.PaymentMethod == "cod") { methodText = "Tiền mặt khi nhận hàng (COD)"; }
+                                else if (Model.PaymentMethod == "vnpay") { methodText = "Đã thanh toán qua VNPAY"; }
+                                else if (Model.PaymentMethod == "transfer") { methodText = "Chuyển khoản ngân hàng"; }
+                                <span style="font-weight:600; color:#333;">@methodText</span>
+                            }
                         </div>
                     </div>
 
-                    <h4 style="margin-top: 30px; margin-bottom: 20px; font-weight: bold; color: #555;">Danh sách sản phẩm</h4>
+                    <div class="col-md-6">
+                        <div class="info-group">
+                            <span class="info-label"><i class="glyphicon glyphicon-map-marker"></i> Giao tới:</span>
+                            <span style="line-height:1.6; display:inline-block; vertical-align:top; width:60%;">@Model.ShippingAddress</span>
+                        </div>
+                        <div class="info-group">
+                            <span class="info-label"><i class="glyphicon glyphicon-info-sign"></i> Trạng thái:</span>
+                            @{
+                                string st = Model.Status != null ? Model.Status.ToLower() : "";
+                                string statusText = st;
+                                string color = "#333";
+                                int rStatus = Model.ReturnStatus ?? 0;
+
+                                if (rStatus == 1) { statusText = "ĐANG YÊU CẦU HOÀN HÀNG"; color = "#f0ad4e"; }
+                                else if (rStatus == 2) { statusText = "CHỜ GỬI HÀNG VỀ SHOP"; color = "#d0011b"; }
+                                else if (rStatus == 4) { statusText = "ĐÃ HOÀN TIỀN THÀNH CÔNG"; color = "#28a745"; }
+                                else if (rStatus == -1) { statusText = "YÊU CẦU HOÀN HÀNG BỊ TỪ CHỐI"; color = "#dc3545"; }
+
+                                else if (st == "pending" || st == "0") { statusText = "Chờ thanh toán"; color = "#f0ad4e"; }
+                                else if (st == "1") { statusText = "Đã xác nhận"; color = "#17a2b8"; }
+                                else if (st == "shipping" || st == "2") { statusText = "Đang giao hàng"; color = "#007bff"; }
+                                else if (st == "completed" || st == "paid" || st == "3") { statusText = "Hoàn thành"; color = "#28a745"; }
+                                else if (st == "cancelled" || st == "4") { statusText = "Đã hủy"; color = "#dc3545"; }
+                                else if (st == "5") { statusText = "Đang yêu cầu hủy"; color = "#dc3545"; }
+                            }
+                            <strong style="color: @color; text-transform: uppercase;">@statusText</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 40px; margin-bottom: 20px; font-weight: 800; color: #333; text-transform:uppercase; font-size:16px;">Danh sách sản phẩm</h4>
+                <div class="table-responsive">
                     <table class="table table-bordered table-detail">
                         <thead>
                             <tr>
                                 <th>Sản phẩm</th>
                                 <th class="text-right">Đơn giá</th>
-                                <th class="text-center">Số lượng</th>
+                                <th class="text-center">SL</th>
                                 <th class="text-right">Thành tiền</th>
                             </tr>
                         </thead>
@@ -219,32 +263,78 @@
                                     <tr>
                                         <td>@item.ProductName</td>
                                         <td class="text-right">@item.PriceAtOrder.ToString("N0")₫</td>
-                                        <td class="text-center">x @item.Quantity</td>
-                                        <td class="text-right">@item.Subtotal.ToString("N0")₫</td>
+                                        <td class="text-center">@item.Quantity</td>
+                                        <td class="text-right" style="font-weight:600;">@item.Subtotal.ToString("N0")₫</td>
                                     </tr>
                                 }
-                                <tr>
-                                    <td colspan="3" class="text-right"><strong>Tổng cộng:</strong></td>
+                                <tr style="background:#fffcf5;">
+                                    <td colspan="3" class="text-right" style="vertical-align:middle; font-weight:700;">TỔNG CỘNG:</td>
                                     <td class="text-right total-highlight">@Model.TotalAmount.ToString("N0")₫</td>
                                 </tr>
                             }
                         </tbody>
                     </table>
+                </div>
 
-                    <div style="margin-top: 30px;">
-                        <a href="@Url.Action("History", "Order")" class="btn btn-default">
-                            <i class="glyphicon glyphicon-arrow-left"></i> Quay lại danh sách
-                        </a>
+                <div style="margin-top: 30px; display:flex; justify-content:space-between; align-items:center;">
+                    <a href="@Url.Action("History", "Order")" class="btn btn-default" style="font-weight:600;">
+                        <i class="glyphicon glyphicon-arrow-left"></i> Quay lại danh sách
+                    </a>
 
-                        @if (Model.Status == "pending")
+                    <div>
+                        @if (Model.Status == "pending" || Model.Status == "0" || Model.Status == "1")
                         {
-                            <a href="@Url.Action("Cancel", "Order", new { id = Model.OrderId })" class="btn btn-danger pull-right" onclick="return confirm('Bạn chắc chắn muốn hủy đơn này?')">
+                            <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#cancelModal" style="font-weight:700;">
                                 <i class="glyphicon glyphicon-trash"></i> Hủy đơn hàng
-                            </a>
+                            </button>
+
+                            @* Modal Hủy *@
+                            <div id="cancelModal" class="modal fade" role="dialog">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                            <h4 class="modal-title">Xác nhận hủy đơn hàng</h4>
+                                        </div>
+                                        @using (Html.BeginForm("RequestCancelOrder", "Order", FormMethod.Post))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="orderId" value="@Model.OrderId" />
+                                            <div class="modal-body">
+                                                <p>Bạn có chắc chắn muốn hủy đơn hàng này? Vui lòng nhập lý do:</p>
+                                                <textarea name="reason" class="form-control" rows="3" required placeholder="Ví dụ: Đặt nhầm, muốn đổi sản phẩm khác..."></textarea>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-default" data-dismiss="modal">Đóng</button>
+                                                <button type="submit" class="btn btn-danger">Gửi yêu cầu hủy</button>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        @if (Model.Status == "3" || Model.Status == "completed" || Model.Status == "paid")
+                        {
+                            if (Model.ReturnStatus == null || Model.ReturnStatus == 0)
+                            {
+                                <a href="@Url.Action("RequestReturn", "Profile", new { id = Model.OrderId })" class="btn btn-warning" style="margin-left: 10px; font-weight:700;">
+                                    <i class="glyphicon glyphicon-refresh"></i> Yêu cầu Đổi trả / Hoàn tiền
+                                </a>
+                            }
+                            else
+                            {
+                                string btnText = "Đang xử lý hoàn trả";
+                                if (Model.ReturnStatus == 2) { btnText = "Đã duyệt - Chờ gửi hàng về"; }
+                                else if (Model.ReturnStatus == 4) { btnText = "Đã hoàn tiền xong"; }
+                                <span class="btn btn-default btn-return-disabled" style="margin-left: 10px;">
+                                    <i class="glyphicon glyphicon-time"></i> @btnText
+                                </span>
+                            }
                         }
                     </div>
-
                 </div>
+
             </div>
         </div>
     </div>

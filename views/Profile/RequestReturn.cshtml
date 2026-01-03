@@ -1,0 +1,248 @@
+﻿@model PhoneStore_New.Models.Order
+@{
+    ViewBag.Title = "Yêu cầu Hoàn hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section styles {
+    <style>
+        body {
+            background-color: #f5f5fa;
+        }
+
+        .container {
+            width: 98%;
+            max-width: 1400px;
+        }
+
+        .return-wrapper {
+            margin-top: 30px;
+            margin-bottom: 60px;
+        }
+
+        /* Card Form */
+        .form-card {
+            background: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid #e1e1e1;
+        }
+
+        .form-header {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+            .form-header h3 {
+                margin: 0;
+                font-weight: 800;
+                color: #333;
+                text-transform: uppercase;
+            }
+
+            .form-header .order-ref {
+                color: #777;
+                font-size: 16px;
+                margin-top: 5px;
+                display: block;
+            }
+
+        .form-group label {
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .form-control {
+            border-radius: 4px;
+            box-shadow: none;
+            border-color: #ddd;
+            padding: 12px;
+        }
+
+            .form-control:focus {
+                border-color: #d0011b;
+            }
+
+        .btn-submit-return {
+            background-color: #d0011b;
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: 4px;
+            transition: 0.3s;
+        }
+
+            .btn-submit-return:hover {
+                background-color: #b00118;
+                box-shadow: 0 4px 10px rgba(208, 1, 27, 0.2);
+            }
+
+        /* Timeline Process */
+        .process-box {
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid #e1e1e1;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+            .process-box h4 {
+                margin-top: 0;
+                font-weight: 800;
+                color: #333;
+                font-size: 16px;
+                border-bottom: 2px solid #d0011b;
+                padding-bottom: 10px;
+                margin-bottom: 25px;
+                display: inline-block;
+            }
+
+        ul.timeline {
+            list-style-type: none;
+            position: relative;
+            padding-left: 20px;
+            margin: 0;
+        }
+
+            ul.timeline:before {
+                content: ' ';
+                background: #e9ecef;
+                display: inline-block;
+                position: absolute;
+                left: 7px;
+                width: 2px;
+                height: 100%;
+                z-index: 1;
+                top: 5px;
+            }
+
+            ul.timeline > li {
+                margin-bottom: 30px;
+                position: relative;
+                padding-left: 25px;
+            }
+
+                ul.timeline > li:before {
+                    content: ' ';
+                    background: #fff;
+                    display: inline-block;
+                    position: absolute;
+                    border-radius: 50%;
+                    border: 3px solid #d0011b;
+                    left: -2px;
+                    width: 20px;
+                    height: 20px;
+                    z-index: 2;
+                    top: 0;
+                }
+
+                ul.timeline > li strong {
+                    display: block;
+                    font-size: 15px;
+                    color: #333;
+                    margin-bottom: 5px;
+                }
+
+                ul.timeline > li p {
+                    color: #666;
+                    font-size: 13px;
+                    line-height: 1.6;
+                    margin: 0;
+                }
+
+        .address-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px dashed #bbb;
+            margin-top: 10px;
+            color: #444;
+            font-size: 13px;
+        }
+
+            .address-card i {
+                color: #d0011b;
+                width: 20px;
+                text-align: center;
+            }
+    </style>
+}
+
+<div class="container return-wrapper">
+    <div class="row">
+        @* === CỘT TRÁI: FORM === *@
+        <div class="col-md-8">
+            <div class="form-card">
+                <div class="form-header">
+                    <h3><i class="glyphicon glyphicon-refresh"></i> Yêu cầu Hoàn hàng / Đổi trả</h3>
+                    <span class="order-ref">Cho đơn hàng: <strong>#@Model.OrderId</strong></span>
+                </div>
+
+                @using (Html.BeginForm("SubmitReturnRequest", "Profile", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="OrderId" value="@Model.OrderId" />
+
+                    <div class="form-group">
+                        <label>1. Lý do hoàn trả <span class="text-danger">(*)</span></label>
+                        <textarea name="Reason" class="form-control" rows="6" required placeholder="Ví dụ: Sản phẩm bị vỡ khi nhận, shop gửi sai màu, lỗi kỹ thuật không lên nguồn..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>2. Hình ảnh minh chứng (Nên có)</label>
+                        <div class="input-group">
+                            <input type="file" name="ImageFile" class="form-control" accept="image/*" style="height: auto;" />
+                        </div>
+                        <p class="help-block" style="font-size: 13px; color: #888; margin-top: 5px;">
+                            <i class="glyphicon glyphicon-camera"></i> Tải lên ảnh chụp thực tế sản phẩm bị lỗi để được duyệt nhanh hơn.
+                        </p>
+                    </div>
+
+                    <hr style="margin: 30px 0;">
+
+                    <div class="text-right">
+                        <a href="@Url.Action("History", "Order")" class="btn btn-default" style="margin-right: 10px; font-weight:600;">Hủy bỏ</a>
+                        <button type="submit" class="btn-submit-return">
+                            <i class="glyphicon glyphicon-send"></i> GỬI YÊU CẦU
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @* === CỘT PHẢI: QUY TRÌNH === *@
+        <div class="col-md-4">
+            <div class="process-box">
+                <h4>QUY TRÌNH XỬ LÝ</h4>
+                <ul class="timeline">
+                    <li>
+                        <strong>Bước 1: Gửi yêu cầu</strong>
+                        <p>Điền lý do chi tiết và gửi kèm ảnh minh chứng lỗi tại form bên cạnh.</p>
+                    </li>
+                    <li>
+                        <strong>Bước 2: Chờ xác nhận</strong>
+                        <p>Hệ thống sẽ ghi nhận. Nhân viên Shop sẽ kiểm tra và liên hệ lại với bạn trong 24h.</p>
+                    </li>
+                    <li>
+                        <strong>Bước 3: Gửi hàng về Shop</strong>
+                        <p>Sau khi yêu cầu được duyệt, vui lòng đóng gói và gửi hàng về địa chỉ:</p>
+                        <div class="address-card">
+                            <div><i class="glyphicon glyphicon-home"></i> <strong>Cửa hàng ChungPhone</strong></div>
+                            <div style="margin-top: 5px;"><i class="glyphicon glyphicon-map-marker"></i> 123 Đường Cầu Giấy - Hà Nội</div>
+                        </div>
+                    </li>
+                    <li>
+                        <strong>Bước 4: Nhận tiền / Đổi hàng</strong>
+                        <p>Shop nhận được hàng hoàn về, kiểm tra đúng lỗi sẽ tiến hành hoàn tiền hoặc gửi sản phẩm mới.</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

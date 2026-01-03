@@ -1,144 +1,59 @@
 ﻿@model List<PhoneStore_New.Models.ViewModels.CartItem>
+@using PhoneStore_New.Models.ViewModels
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = "Giỏ Hàng";
+
+    var aiSuggestions = ViewBag.SuggestedProducts as List<ProductCardViewModel>;
 }
 
 @section styles {
     <style>
-        body {
-            background-color: #f5f5fa;
-        }
+        body { background-color: #f5f5fa; }
+        .container { width: 98%; max-width: 1400px; }
+        .cart-container { background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-top: 20px; margin-bottom: 50px; }
+        .cart-header { border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 25px; font-weight: 800; color: #333; text-transform: uppercase; font-size: 20px; }
+        .cart-table { width: 100%; margin-bottom: 20px; border-collapse: collapse; }
+        .cart-table th { padding: 15px; background: #f8f9fa; color: #555; font-weight: 700; text-align: center; border-bottom: 2px solid #ddd; }
+        .cart-table td { padding: 15px; vertical-align: middle; text-align: center; border-bottom: 1px solid #eee; }
+        .cart-img { width: 70px; height: 70px; object-fit: contain; border: 1px solid #eee; }
+        .cart-item-name { font-weight: 700; color: #333; text-align: left; margin-left: 15px; }
+        .cart-price { color: #d0011b; font-weight: 700; }
+        .qty-input { width: 50px; text-align: center; padding: 5px; border: 1px solid #ddd; border-radius: 4px; }
+        .btn-remove { color: #999; background: none; border: none; cursor: pointer; }
+        .btn-remove:hover { color: #d0011b; }
+        .total-row { background: #fdfdfd; font-weight: 700; font-size: 16px; }
+        .btn-checkout { background: #d0011b; color: #fff; border: none; padding: 10px 30px; font-weight: 700; border-radius: 4px; text-transform: uppercase; text-decoration: none; display: inline-block; }
+        .btn-checkout:hover { background: #b00118; color: #fff; text-decoration: none; }
+        .btn-continue { color: #555; border: 1px solid #ddd; padding: 10px 20px; border-radius: 4px; text-decoration: none; display: inline-block; }
+        .empty-cart { text-align: center; padding: 60px 0; }
 
-        .container {
-            width: 98%;
-            max-width: 1400px;
-        }
-
-        .cart-container {
-            background: #fff;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            margin-top: 20px; /* Cách top giống Home */
-            margin-bottom: 50px;
-        }
-
-        .cart-header {
-            border-bottom: 2px solid #eee;
-            padding-bottom: 15px;
-            margin-bottom: 25px;
-            font-weight: 800;
-            color: #333;
-            text-transform: uppercase;
-            font-size: 20px;
-        }
-
-        /* ... (Phần CSS Table, Button giữ nguyên như phiên bản đẹp tôi gửi trước đó) ... */
-        .cart-table {
-            width: 100%;
-            margin-bottom: 20px;
-            border-collapse: collapse;
-        }
-
-            .cart-table th {
-                padding: 15px;
-                background: #f8f9fa;
-                color: #555;
-                font-weight: 700;
-                text-align: center;
-                border-bottom: 2px solid #ddd;
-            }
-
-            .cart-table td {
-                padding: 15px;
-                vertical-align: middle;
-                text-align: center;
-                border-bottom: 1px solid #eee;
-            }
-
-        .cart-img {
-            width: 70px;
-            height: 70px;
-            object-fit: contain;
-            border: 1px solid #eee;
-        }
-
-        .cart-item-name {
-            font-weight: 700;
-            color: #333;
-            text-align: left;
-            margin-left: 15px;
-        }
-
-        .cart-price {
-            color: #d0011b;
-            font-weight: 700;
-        }
-
-        .qty-input {
-            width: 50px;
-            text-align: center;
-            padding: 5px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
-
-        .btn-remove {
-            color: #999;
-            background: none;
-            border: none;
-            cursor: pointer;
-        }
-
-            .btn-remove:hover {
-                color: #d0011b;
-            }
-
-        .total-row {
-            background: #fdfdfd;
-            font-weight: 700;
-            font-size: 16px;
-        }
-
-        .btn-checkout {
-            background: #d0011b;
-            color: #fff;
-            border: none;
-            padding: 10px 30px;
-            font-weight: 700;
-            border-radius: 4px;
-            text-transform: uppercase;
-            text-decoration: none;
-            display: inline-block;
-        }
-
-            .btn-checkout:hover {
-                background: #b00118;
-                color: #fff;
-                text-decoration: none;
-            }
-
-        .btn-continue {
-            color: #555;
-            border: 1px solid #ddd;
-            padding: 10px 20px;
-            border-radius: 4px;
-            text-decoration: none;
-            display: inline-block;
-        }
-
-        .empty-cart {
-            text-align: center;
-            padding: 60px 0;
-        }
+        /* CSS CHO PRODUCT CARD (Vì trang Cart chưa có) */
+        .product-grid-row { display: flex; flex-wrap: wrap; margin: 0 -5px; }
+        .product-col { width: 20%; padding: 5px; margin-bottom: 10px; }
+        @@media (max-width: 992px) { .product-col { width: 25%; } }
+        @@media (max-width: 768px) { .product-col { width: 50%; } }
+        .product-card { background: #fff; border: 1px solid #eee; border-radius: 4px; transition: all 0.2s; position: relative; height: 100%; display: flex; flex-direction: column; padding-bottom: 10px; }
+        .product-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1); transform: translateY(-3px); border-color: #d0011b; z-index: 5; }
+        .img-wrap { position: relative; padding-top: 100%; overflow: hidden; display: block; z-index: 1; }
+        .img-wrap img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: 15px; transition: 0.3s; }
+        .product-card:hover img { transform: scale(1.05); }
+        .info-wrap { padding: 10px; flex-grow: 1; display: flex; flex-direction: column; }
+        .prod-name { font-size: 14px; color: #333; margin: 0 0 5px; height: 40px; overflow: hidden; line-height: 1.4; font-weight: 600; text-decoration: none; }
+        .prod-name:hover { color: #d0011b; }
+        .price-box { margin-bottom: 5px; }
+        .price-final { color: #d0011b; font-size: 16px; font-weight: 700; display: block; }
+        .price-original { color: #999; font-size: 12px; text-decoration: line-through; margin-right: 5px; }
+        .btn-add-cart { margin-top: auto; width: 100%; background: #fff; color: #d0011b; border: 1px solid #d0011b; padding: 5px; font-size: 12px; font-weight: 600; text-align: center; border-radius: 4px; opacity: 0; transition: 0.2s; display: block; text-decoration: none; }
+        .product-card:hover .btn-add-cart { opacity: 1; background: #d0011b; color: #fff; }
+        .badge-discount { position: absolute; top: 10px; right: 10px; background: #ffe97a; color: #d0011b; font-size: 12px; font-weight: bold; padding: 3px 6px; border-radius: 4px; z-index: 10; }
     </style>
 }
 
 <div class="container">
     <div class="cart-container">
         <h2 class="cart-header">@ViewBag.Title</h2>
-        @* ... (Phần nội dung HTML giữ nguyên) ... *@
+
         @if (Model != null && Model.Any())
         {
             <div class="table-responsive">
@@ -150,13 +65,17 @@
                             <tr>
                                 <td style="text-align: left;"><div style="display:flex; align-items:center;"><img src="@Url.Content(item.ImageUrl??"~/Content/images/no-image.png")" class="cart-img" /><div class="cart-item-name">@item.Name</div></div></td>
                                 <td>@item.Price.ToString("N0")₫</td>
-                                <td>@using (Html.BeginForm("UpdateQuantity", "Cart", FormMethod.Post))
-                                {@Html.AntiForgeryToken()<input type="hidden" name="productId" value="@item.ProductId" /><input type="number" name="quantity" value="@item.Quantity" min="1" class="qty-input" onchange="this.form.submit()" />}</td>
-                                <td class="cart-price">@item.Subtotal.ToString("N0")₫</td>
-                                <td>@using (Html.BeginForm("RemoveItem", "Cart", FormMethod.Post))
-                                {@Html.AntiForgeryToken()<input type="hidden" name="productId" value="@item.ProductId" /><button type="submit" class="btn-remove" onclick="return confirm('Xóa?');"><i class="glyphicon glyphicon-trash"></i></button>}</td>
-                            </tr>
-                        }
+                                <td>
+                                    @using (Html.BeginForm("UpdateQuantity", "Cart", FormMethod.Post))
+                                    {@Html.AntiForgeryToken()<input type="hidden" name="productId" value="@item.ProductId" /><input type="number" name="quantity" value="@item.Quantity" min="1" class="qty-input" onchange="this.form.submit()" />}
+                            </td>
+                            <td class="cart-price">@item.Subtotal.ToString("N0")₫</td>
+                            <td>
+                                @using (Html.BeginForm("RemoveItem", "Cart", FormMethod.Post))
+                                {@Html.AntiForgeryToken()<input type="hidden" name="productId" value="@item.ProductId" /><button type="submit" class="btn-remove" onclick="return confirm('Xóa?');"><i class="glyphicon glyphicon-trash"></i></button>}
+                        </td>
+                    </tr>
+                }
                         <tr class="total-row"><td colspan="3" style="text-align:right; padding-right:20px;">TỔNG:</td><td colspan="2" style="color:#d0011b;">@Model.Sum(i => i.Subtotal).ToString("N0")₫</td></tr>
                     </tbody>
                 </table>
@@ -171,4 +90,40 @@
             <div class="empty-cart"><i class="glyphicon glyphicon-shopping-cart" style="font-size:60px; color:#eee;"></i><p>Giỏ hàng trống</p><a href="@Url.Action("Index","Home")" class="btn-checkout">Mua sắm ngay</a></div>
         }
     </div>
+
+    @* ========================================================= *@
+    @* [MỚI] GỢI Ý MUA THÊM (CHÈN VÀO ĐÂY) *@
+    @* ========================================================= *@
+    @if (aiSuggestions != null && aiSuggestions.Any())
+    {
+        <div style="margin-bottom: 50px;">
+            <h3 style="font-weight: 800; color: #333; margin-bottom: 20px; text-transform: uppercase;">
+                <i class="glyphicon glyphicon-star" style="color: #d0011b"></i> Có thể bạn cũng thích
+            </h3>
+            <div class="product-grid-row">
+                @foreach (var p in aiSuggestions)
+                {
+                    <div class="product-col">
+                        <div class="product-card">
+                            <div style="position: absolute; top: 0; left: 0; background: #d0011b; color: white; padding: 2px 8px; font-size: 10px; font-weight: bold; border-bottom-right-radius: 5px; z-index: 10;">AI PICK</div>
+                            @if (p.DiscountPercentage > 0)
+                            {<span class="badge-discount">-@p.DiscountPercentage%</span>}
+                            <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="img-wrap">
+                                <img src="@Url.Content(p.ImageUrl ?? "~/Content/images/no-image.png")" alt="@p.Name">
+                            </a>
+                            <div class="info-wrap">
+                                <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="prod-name">@p.Name</a>
+                                <div class="price-box">
+                                    <span class="price-final">@p.FinalPrice.ToString("N0")₫</span>
+                                    @if (p.DiscountPercentage > 0)
+                                    {<span class="price-original">@p.OriginalPrice.ToString("N0")₫</span>}
+                                </div>
+                                <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="btn-add-cart">MUA NGAY</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
 </div>

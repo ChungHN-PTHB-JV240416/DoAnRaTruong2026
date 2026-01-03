@@ -97,6 +97,12 @@
           <Property Name="BillImageUrl" Type="nvarchar" MaxLength="255" />
           <Property Name="voucher_code" Type="nvarchar" MaxLength="50" />
           <Property Name="discount_amount" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="UserCancelReason" Type="nvarchar" MaxLength="500" />
+          <Property Name="AdminRejectReason" Type="nvarchar" MaxLength="500" />
+          <Property Name="ReturnReason" Type="nvarchar" MaxLength="500" />
+          <Property Name="ReturnImage" Type="nvarchar" MaxLength="255" />
+          <Property Name="ReturnRequestDate" Type="datetime" />
+          <Property Name="ReturnStatus" Type="int" />
         </EntityType>
         <EntityType Name="Pages">
           <Key>
@@ -407,6 +413,18 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_Contacts_Users">
+          <End Role="Users" Type="Self.Users" Multiplicity="0..1" />
+          <End Role="Contacts" Type="Self.Contacts" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="Contacts">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_NavbarItems_Parent">
           <End Role="NavbarItems" Type="Self.NavbarItems" Multiplicity="0..1" />
           <End Role="NavbarItems1" Type="Self.NavbarItems" Multiplicity="*" />
@@ -570,6 +588,10 @@
             <End Role="Products" EntitySet="Products" />
             <End Role="ProductCollectionItems" EntitySet="ProductCollectionItems" />
           </AssociationSet>
+          <AssociationSet Name="FK_Contacts_Users" Association="Self.FK_Contacts_Users">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="Contacts" EntitySet="Contacts" />
+          </AssociationSet>
           <AssociationSet Name="FK_NavbarItems_Parent" Association="Self.FK_NavbarItems_Parent">
             <End Role="NavbarItems" EntitySet="NavbarItems" />
             <End Role="NavbarItems1" EntitySet="NavbarItems" />
@@ -676,6 +698,12 @@
           <Property Name="discount_amount" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
           <NavigationProperty Name="OrderItems" Relationship="Self.FK_OrderItems_Orders" FromRole="Orders" ToRole="OrderItems" />
           <NavigationProperty Name="User" Relationship="Self.FK_Orders_Users" FromRole="Orders" ToRole="Users" />
+          <Property Name="UserCancelReason" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="AdminRejectReason" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="ReturnReason" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="ReturnImage" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="ReturnRequestDate" Type="DateTime" Precision="3" />
+          <Property Name="ReturnStatus" Type="Int32" />
         </EntityType>
         <EntityType Name="PriceRanx">
           <Key>
@@ -769,6 +797,7 @@
           <Property Name="AvatarUrl" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
           <NavigationProperty Name="Carts" Relationship="PhoneStoreDBModel.FK__Carts__UserId__09746778" FromRole="User" ToRole="Cart" />
           <NavigationProperty Name="StockTransactions" Relationship="PhoneStoreDBModel.FK_StockTransactions_Users" FromRole="User" ToRole="StockTransaction" />
+          <NavigationProperty Name="Contacts" Relationship="PhoneStoreDBModel.FK_Contacts_Users" FromRole="User" ToRole="Contact" />
         </EntityType>
         <EntityType Name="Voucher">
           <Key>
@@ -959,6 +988,10 @@
           <AssociationSet Name="FK_StockTransactions_Users" Association="PhoneStoreDBModel.FK_StockTransactions_Users">
             <End Role="User" EntitySet="Users" />
             <End Role="StockTransaction" EntitySet="StockTransactions" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Contacts_Users" Association="PhoneStoreDBModel.FK_Contacts_Users">
+            <End Role="User" EntitySet="Users" />
+            <End Role="Contact" EntitySet="Contacts" />
           </AssociationSet>
         </EntityContainer>
         <EntityType Name="ProductCollectionItem">
@@ -1183,6 +1216,7 @@
           <Property Name="UserId" Type="Int32" />
           <Property Name="Status" Type="Int32" />
           <NavigationProperty Name="ContactReplies" Relationship="PhoneStoreDBModel.FK__ContactRe__Conta__3552E9B6" FromRole="Contact" ToRole="ContactReply" />
+          <NavigationProperty Name="User" Relationship="PhoneStoreDBModel.FK_Contacts_Users" FromRole="Contact" ToRole="User" />
         </EntityType>
         <EntityType Name="ContactReply">
           <Key>
@@ -1261,6 +1295,18 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_Contacts_Users">
+          <End Type="PhoneStoreDBModel.User" Role="User" Multiplicity="0..1" />
+          <End Type="PhoneStoreDBModel.Contact" Role="Contact" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="Contact">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1318,6 +1364,12 @@
           <EntitySetMapping Name="Orders">
             <EntityTypeMapping TypeName="PhoneStoreDBModel.Order">
               <MappingFragment StoreEntitySet="Orders">
+                <ScalarProperty Name="ReturnStatus" ColumnName="ReturnStatus" />
+                <ScalarProperty Name="ReturnRequestDate" ColumnName="ReturnRequestDate" />
+                <ScalarProperty Name="ReturnImage" ColumnName="ReturnImage" />
+                <ScalarProperty Name="ReturnReason" ColumnName="ReturnReason" />
+                <ScalarProperty Name="AdminRejectReason" ColumnName="AdminRejectReason" />
+                <ScalarProperty Name="UserCancelReason" ColumnName="UserCancelReason" />
                 <ScalarProperty Name="OrderId" ColumnName="OrderId" />
                 <ScalarProperty Name="UserId" ColumnName="UserId" />
                 <ScalarProperty Name="TotalAmount" ColumnName="TotalAmount" />

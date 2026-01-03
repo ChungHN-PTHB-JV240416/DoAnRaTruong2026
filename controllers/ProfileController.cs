@@ -14,32 +14,36 @@ namespace PhoneStore_New.Controllers
     {
         private readonly PhoneStoreDBEntities db = new PhoneStoreDBEntities();
 
-        // Hàm lấy UserID an toàn (Ưu tiên Session, fallback sang Identity)
+        // ==========================================
+        // CÁC HÀM HỖ TRỢ (HELPERS)
+        // ==========================================
+
         private int GetCurrentUserId()
         {
             if (Session["UserId"] != null) return Convert.ToInt32(Session["UserId"]);
             if (User.Identity.IsAuthenticated)
             {
-                // Thử parse ID từ Name, nếu không được thì tìm trong DB
                 if (int.TryParse(User.Identity.Name, out int uid)) return uid;
-
                 var u = db.Users.FirstOrDefault(x => x.Username == User.Identity.Name);
                 if (u != null) return u.UserId;
             }
             return 0;
         }
 
+        private User GetCurrentUser()
+        {
+            int uid = GetCurrentUserId();
+            if (uid == 0) return null;
+            return db.Users.Find(uid);
+        }
+
         // ==========================================
         // PHẦN 1: QUẢN LÝ THÔNG TIN CÁ NHÂN
         // ==========================================
 
-        // GET: /Profile/Index
         public ActionResult Index(string message)
         {
-            int userId = GetCurrentUserId();
-            if (userId == 0) return RedirectToAction("Logout", "Login");
-
-            var user = db.Users.Find(userId);
+            var user = GetCurrentUser();
             if (user == null) return RedirectToAction("Logout", "Login");
 
             var model = new ProfileViewModel
@@ -58,7 +62,6 @@ namespace PhoneStore_New.Controllers
             return View(model);
         }
 
-        // POST: /Profile/Index (Cập nhật thông tin & Avatar)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Index(ProfileViewModel model)
@@ -70,7 +73,6 @@ namespace PhoneStore_New.Controllers
 
                 string newAvatarPath = userToUpdate.AvatarUrl;
 
-                // Xử lý upload Avatar
                 if (model.ImageFile != null && model.ImageFile.ContentLength > 0)
                 {
                     var uploadDir = Server.MapPath("~/uploads/avatars/");
@@ -104,9 +106,7 @@ namespace PhoneStore_New.Controllers
                 db.Entry(userToUpdate).State = EntityState.Modified;
                 db.SaveChanges();
 
-                // Cập nhật lại Session
                 Session["FirstName"] = userToUpdate.FirstName;
-
                 TempData["Message"] = "Hồ sơ của bạn đã được cập nhật thành công!";
                 return RedirectToAction("Index");
             }
@@ -123,7 +123,6 @@ namespace PhoneStore_New.Controllers
             int userId = GetCurrentUserId();
             if (userId == 0) return RedirectToAction("Index", "Login");
 
-            // Chỉ lấy phiếu của đúng User này
             var tickets = db.Contacts
                             .Where(c => c.UserId == userId)
                             .OrderByDescending(c => c.CreatedAt)
@@ -131,15 +130,12 @@ namespace PhoneStore_New.Controllers
             return View(tickets);
         }
 
-        // Chi tiết phiếu & Chat
         public ActionResult TicketDetail(int id)
         {
             int userId = GetCurrentUserId();
             if (userId == 0) return RedirectToAction("Index", "Login");
 
-            // BẢO MẬT: Kiểm tra phiếu này có phải của User này không
             var ticket = db.Contacts.FirstOrDefault(c => c.Id == id && c.UserId == userId);
-
             if (ticket == null) return HttpNotFound();
 
             ViewBag.Replies = db.ContactReplies
@@ -150,17 +146,13 @@ namespace PhoneStore_New.Controllers
             return View(ticket);
         }
 
-        // User trả lời thêm vào phiếu
         [HttpPost]
         public ActionResult UserReply(int contactId, string message)
         {
             int userId = GetCurrentUserId();
             if (userId == 0) return RedirectToAction("Index", "Login");
 
-            // BẢO MẬT: Kiểm tra phiếu này có phải của User này không trước khi cho phép reply
-            // (Tránh trường hợp hacker sửa contactId để spam phiếu người khác)
             var ticket = db.Contacts.FirstOrDefault(c => c.Id == contactId && c.UserId == userId);
-
             if (ticket == null) return HttpNotFound();
 
             if (!string.IsNullOrEmpty(message))
@@ -169,14 +161,13 @@ namespace PhoneStore_New.Controllers
                 {
                     ContactId = contactId,
                     Message = message,
-                    IsAdmin = false, // User trả lời
+                    IsAdmin = false,
                     CreatedAt = DateTime.Now
                 };
                 db.ContactReplies.Add(reply);
 
-                // Cập nhật trạng thái phiếu về "Chờ xử lý" (0) và "Chưa đọc" để Admin chú ý
                 ticket.IsRead = false;
-                ticket.Status = 0;
+                ticket.Status = 0; // Mở lại ticket
 
                 db.SaveChanges();
             }
@@ -188,14 +179,12 @@ namespace PhoneStore_New.Controllers
         // PHẦN 3: ĐỔI MẬT KHẨU
         // ==========================================
 
-        // GET: /Profile/ChangePassword
         public ActionResult ChangePassword()
         {
             if (GetCurrentUserId() == 0) return RedirectToAction("Logout", "Login");
             return View();
         }
 
-        // POST: /Profile/ChangePassword
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult ChangePassword(ChangePasswordViewModel model)
@@ -203,26 +192,121 @@ namespace PhoneStore_New.Controllers
             if (!ModelState.IsValid) return View(model);
 
             int userId = GetCurrentUserId();
-            if (userId == 0) return RedirectToAction("Logout", "Login");
-
             var user = db.Users.Find(userId);
             if (user == null) return RedirectToAction("Logout", "Login");
 
-            // 1. Kiểm tra mật khẩu cũ
             if (!System.Web.Helpers.Crypto.VerifyHashedPassword(user.PasswordHash, model.OldPassword))
             {
                 ModelState.AddModelError("OldPassword", "Mật khẩu hiện tại không chính xác.");
                 return View(model);
             }
 
-            // 2. Hash mật khẩu mới và lưu
             user.PasswordHash = System.Web.Helpers.Crypto.HashPassword(model.NewPassword);
-
             db.Entry(user).State = EntityState.Modified;
             db.SaveChanges();
 
             TempData["Message"] = "Đổi mật khẩu thành công!";
             return RedirectToAction("ChangePassword");
+        }
+
+        // ==========================================
+        // PHẦN 4: YÊU CẦU HOÀN HÀNG (RETURN/REFUND)
+        // ==========================================
+
+        public ActionResult RequestReturn(int id)
+        {
+            var order = db.Orders.Find(id);
+            int currentUserId = GetCurrentUserId();
+
+            // 1. Kiểm tra tồn tại và chính chủ
+            if (order == null || order.UserId != currentUserId)
+            {
+                return HttpNotFound();
+            }
+
+            // 2. Kiểm tra trạng thái đơn hàng (Cho phép: "3", "completed", "paid", "giao thành công")
+            string currentStatus = order.Status != null ? order.Status.ToString().ToLower() : "";
+            bool isCompleted = currentStatus == "3" ||
+                               currentStatus == "completed" ||
+                               currentStatus == "paid" ||
+                               currentStatus == "giao thành công";
+
+            if (!isCompleted)
+            {
+                TempData["Error"] = "Đơn hàng chưa hoàn thành, không thể yêu cầu hoàn trả.";
+                // Quay về Lịch sử đơn hàng
+                return RedirectToAction("History", "Order");
+            }
+
+            // 3. Kiểm tra đã yêu cầu chưa
+            if (order.ReturnStatus > 0)
+            {
+                TempData["Error"] = "Đơn hàng này đang trong quá trình xử lý hoàn trả.";
+                return RedirectToAction("History", "Order");
+            }
+
+            return View(order);
+        }
+
+        // POST: Xử lý submit hoàn hàng
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult SubmitReturnRequest(int OrderId, string Reason, HttpPostedFileBase ImageFile)
+        {
+            var order = db.Orders.Find(OrderId);
+
+            if (order != null && order.UserId == GetCurrentUserId())
+            {
+                // 1. Cập nhật thông tin hoàn trả vào đơn hàng
+                order.ReturnReason = Reason;
+                order.ReturnRequestDate = DateTime.Now;
+
+                // Xử lý upload ảnh minh chứng
+                if (ImageFile != null && ImageFile.ContentLength > 0)
+                {
+                    string fileName = "Return_" + OrderId + "_" + DateTime.Now.Ticks + Path.GetExtension(ImageFile.FileName);
+                    string uploadPath = Server.MapPath("~/Content/images/returns/");
+
+                    if (!Directory.Exists(uploadPath)) Directory.CreateDirectory(uploadPath);
+
+                    string fullPath = Path.Combine(uploadPath, fileName);
+                    ImageFile.SaveAs(fullPath);
+
+                    order.ReturnImage = "/Content/images/returns/" + fileName;
+                }
+
+                order.ReturnStatus = 1; // 1: Đang yêu cầu
+
+                // 2. [MỚI] TẠO TICKET HỖ TRỢ TỰ ĐỘNG CHO ADMIN
+                var user = db.Users.Find(order.UserId);
+                if (user != null)
+                {
+                    var contact = new Contact
+                    {
+                        UserId = order.UserId,
+                        FullName = user.FirstName + " " + user.LastName,
+                        Email = user.Email,
+                        Phone = user.PhoneNumber ?? "",
+                        // Tiêu đề đặc biệt để Admin dễ nhận biết
+                        Message = $"[YÊU CẦU HOÀN ĐƠN #{OrderId}]\n\nLý do khách báo: {Reason}\n\n(Hệ thống tự động tạo phiếu này khi khách gửi yêu cầu hoàn hàng)",
+                        CreatedAt = DateTime.Now,
+                        IsRead = false,
+                        Status = 0 // Mới
+                    };
+                    db.Contacts.Add(contact);
+                }
+                // ---------------------------------------------
+
+                db.SaveChanges();
+                TempData["Message"] = "Đã gửi yêu cầu hoàn hàng! Hệ thống đã tạo phiếu hỗ trợ để Admin xử lý.";
+            }
+            else
+            {
+                TempData["Error"] = "Có lỗi xảy ra hoặc đơn hàng không tồn tại.";
+            }
+
+            // Chuyển về Order/History sau khi gửi thành công
+            return RedirectToAction("History", "Order");
         }
 
         protected override void Dispose(bool disposing)

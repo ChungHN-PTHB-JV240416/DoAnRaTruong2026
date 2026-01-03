@@ -7,12 +7,67 @@ using System.Web.Mvc;
 using System.Web.Security;
 using PhoneStore_New.Models;
 using PhoneStore_New.Models.ViewModels;
+using PhoneStore_New.Services.AI; // [QUAN TRỌNG] Thư viện AI
 
 namespace PhoneStore_New.Controllers
 {
     public class CollectionController : Controller
     {
         private readonly PhoneStoreDBEntities db = new PhoneStoreDBEntities();
+
+        // =========================================================
+        // [MỚI] CHILD ACTION - HÀM NÀY ĐƯỢC GỌI TỪ _LAYOUT
+        // Mục đích: Tự động hiển thị gợi ý trên mọi trang
+        // =========================================================
+        [ChildActionOnly] // Chỉ cho phép gọi từ View, không thể truy cập qua URL trực tiếp
+        public ActionResult RenderAiSuggestions()
+        {
+            // 1. Kiểm tra đăng nhập
+            int currentUserId = 0;
+            if (Session["UserId"] != null)
+            {
+                currentUserId = (int)Session["UserId"];
+            }
+            else if (User.Identity.IsAuthenticated)
+            {
+                var u = GetCurrentUser();
+                if (u != null) currentUserId = u.UserId;
+            }
+
+            // 2. Nếu chưa đăng nhập hoặc ID ko hợp lệ -> Trả về rỗng (Không hiện gì)
+            if (currentUserId <= 0) return Content("");
+
+            try
+            {
+                // 3. Gọi AI Service
+                IRecommendationService aiService = new MLNetRecommendationService();
+
+                // Lấy 4 sản phẩm gợi ý tốt nhất
+                var suggestedIds = aiService.GetSuggestions(currentUserId, 4);
+
+                if (suggestedIds != null && suggestedIds.Count > 0)
+                {
+                    // Lấy thông tin chi tiết từ Database
+                    var rawSuggestions = db.Products
+                                           .Where(p => suggestedIds.Contains(p.ProductId))
+                                           .ToList();
+
+                    // Map sang ViewModel để hiển thị giá đẹp (xử lý giảm giá, VIP...)
+                    var viewModel = MapToCards(rawSuggestions);
+
+                    // 4. Trả về Partial View hiển thị giao diện
+                    return PartialView("_AiRecommendationPartial", viewModel);
+                }
+            }
+            catch
+            {
+                // Nếu lỗi AI thì im lặng, không làm sập web
+            }
+
+            return Content("");
+        }
+        // =========================================================
+
 
         // === CÁC HÀM HỖ TRỢ (HELPER) ===
 
@@ -61,7 +116,7 @@ namespace PhoneStore_New.Controllers
             }).ToList();
         }
 
-        // === ACTION MỚI: HIỂN THỊ TẤT CẢ SẢN PHẨM THEO THƯƠNG HIỆU ===
+        // === ACTION: HIỂN THỊ TẤT CẢ SẢN PHẨM THEO THƯƠNG HIỆU ===
         public ActionResult ShowAllProducts()
         {
             // 1. Tìm danh mục cha là "Thương Hiệu"
@@ -103,7 +158,7 @@ namespace PhoneStore_New.Controllers
             return View("ShowAllProducts", model);
         }
 
-        // === ACTION INDEX: ĐIỀU HƯỚNG DỰA TRÊN LAYOUT TYPE ===
+        // === ACTION INDEX: ĐIỀU HƯỚNG CHÍNH DỰA TRÊN LAYOUT TYPE ===
         public ActionResult Index(int? id)
         {
             if (id == null) return HttpNotFound();
@@ -114,6 +169,8 @@ namespace PhoneStore_New.Controllers
             ViewBag.Title = navItem.ItemText;
             ViewBag.LayoutType = navItem.LayoutType;
             ViewBag.CurrentItemId = id;
+
+            // [GHI CHÚ] Code AI ở đây đã được xóa bỏ để dùng Child Action (RenderAiSuggestions) cho sạch đẹp
 
             switch (navItem.LayoutType)
             {
@@ -225,7 +282,6 @@ namespace PhoneStore_New.Controllers
             if (user == null) return RequireLogin();
             return View("ProfileLayout", user);
         }
-        // CollectionController.cs
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -271,6 +327,7 @@ namespace PhoneStore_New.Controllers
             if (Request.UrlReferrer != null) return Redirect(Request.UrlReferrer.ToString());
             return RedirectToAction("Index", "Home");
         }
+
         [HttpPost]
         [Authorize]
         [ValidateAntiForgeryToken]

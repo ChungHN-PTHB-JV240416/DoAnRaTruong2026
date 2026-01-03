@@ -1,126 +1,49 @@
 ﻿@model PhoneStore_New.Models.User
+@using PhoneStore_New.Models.ViewModels
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = "Hồ sơ cá nhân";
+
+    var aiSuggestions = ViewBag.SuggestedProducts as List<ProductCardViewModel>;
 }
 
 @section styles {
     <style>
-        body {
-            background-color: #f5f5fa;
-        }
+        body { background-color: #f5f5fa; }
+        .container { width: 98%; max-width: 1400px; }
+        .profile-container { max-width: 800px; margin: 40px auto; background: #fff; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); overflow: hidden; }
+        .profile-header { background: linear-gradient(135deg, #333 0%, #000 100%); color: #fff; padding: 40px 20px; text-align: center; }
+        .avatar-wrap { width: 120px; height: 120px; margin: 0 auto 15px; position: relative; }
+        .profile-avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid rgba(255,255,255,0.3); background: #fff; }
+        .profile-name { font-size: 24px; font-weight: 700; margin: 0; }
+        .profile-joined { font-size: 13px; opacity: 0.7; margin-top: 5px; }
+        .profile-body { padding: 40px; }
+        .form-group label { font-weight: 600; color: #555; margin-bottom: 8px; }
+        .form-control-custom { width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; transition: 0.3s; outline: none; }
+        .form-control-custom:focus { border-color: #d0011b; box-shadow: 0 0 0 3px rgba(208, 1, 27, 0.1); }
+        .form-control-custom[readonly] { background-color: #f9f9f9; color: #888; cursor: not-allowed; }
+        .btn-update { background: #d0011b; color: #fff; border: none; padding: 12px 0; width: 100%; border-radius: 6px; font-weight: 700; text-transform: uppercase; font-size: 15px; margin-top: 20px; transition: 0.3s; }
+        .btn-update:hover { background: #b00118; box-shadow: 0 4px 10px rgba(208, 1, 27, 0.3); }
+        .alert-custom { padding: 15px; border-radius: 6px; margin-bottom: 20px; font-weight: 600; text-align: center; }
+        .alert-success-custom { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
 
-        .container {
-            width: 98%;
-            max-width: 1400px;
-        }
-
-        .profile-container {
-            max-width: 800px;
-            margin: 40px auto;
-            background: #fff;
-            border-radius: 10px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
-            overflow: hidden;
-        }
-
-        .profile-header {
-            background: linear-gradient(135deg, #333 0%, #000 100%);
-            color: #fff;
-            padding: 40px 20px;
-            text-align: center;
-        }
-
-        .avatar-wrap {
-            width: 120px;
-            height: 120px;
-            margin: 0 auto 15px;
-            position: relative;
-        }
-
-        .profile-avatar {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 4px solid rgba(255,255,255,0.3);
-            background: #fff;
-        }
-
-        .profile-name {
-            font-size: 24px;
-            font-weight: 700;
-            margin: 0;
-        }
-
-        .profile-joined {
-            font-size: 13px;
-            opacity: 0.7;
-            margin-top: 5px;
-        }
-
-        .profile-body {
-            padding: 40px;
-        }
-
-        .form-group label {
-            font-weight: 600;
-            color: #555;
-            margin-bottom: 8px;
-        }
-
-        .form-control-custom {
-            width: 100%;
-            padding: 12px 15px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            transition: 0.3s;
-            outline: none;
-        }
-
-            .form-control-custom:focus {
-                border-color: #d0011b;
-                box-shadow: 0 0 0 3px rgba(208, 1, 27, 0.1);
-            }
-
-            .form-control-custom[readonly] {
-                background-color: #f9f9f9;
-                color: #888;
-                cursor: not-allowed;
-            }
-
-        .btn-update {
-            background: #d0011b;
-            color: #fff;
-            border: none;
-            padding: 12px 0;
-            width: 100%;
-            border-radius: 6px;
-            font-weight: 700;
-            text-transform: uppercase;
-            font-size: 15px;
-            margin-top: 20px;
-            transition: 0.3s;
-        }
-
-            .btn-update:hover {
-                background: #b00118;
-                box-shadow: 0 4px 10px rgba(208, 1, 27, 0.3);
-            }
-
-        .alert-custom {
-            padding: 15px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-            font-weight: 600;
-            text-align: center;
-        }
-
-        .alert-success-custom {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
+        /* Styles cho phần AI Suggestion */
+        .ai-section { max-width: 800px; margin: 30px auto; }
+        .product-grid-row { display: flex; flex-wrap: wrap; margin: 0 -5px; }
+        .product-col { width: 25%; padding: 5px; margin-bottom: 10px; }
+        @@media (max-width: 768px) { .product-col { width: 50%; } }
+        .product-card { background: #fff; border: 1px solid #eee; border-radius: 4px; transition: all 0.2s; position: relative; height: 100%; display: flex; flex-direction: column; padding-bottom: 10px; }
+        .product-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1); transform: translateY(-3px); border-color: #d0011b; z-index: 5; }
+        .img-wrap { position: relative; padding-top: 100%; overflow: hidden; display: block; z-index: 1; }
+        .img-wrap img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: 15px; transition: 0.3s; }
+        .product-card:hover img { transform: scale(1.05); }
+        .info-wrap { padding: 10px; flex-grow: 1; display: flex; flex-direction: column; }
+        .prod-name { font-size: 13px; color: #333; margin: 0 0 5px; height: 36px; overflow: hidden; line-height: 1.4; font-weight: 600; text-decoration: none; }
+        .prod-name:hover { color: #d0011b; }
+        .price-final { color: #d0011b; font-size: 14px; font-weight: 700; display: block; }
+        .btn-add-cart { margin-top: auto; width: 100%; background: #fff; color: #d0011b; border: 1px solid #d0011b; padding: 4px; font-size: 11px; font-weight: 600; text-align: center; border-radius: 4px; opacity: 0; transition: 0.2s; display: block; text-decoration: none; }
+        .product-card:hover .btn-add-cart { opacity: 1; background: #d0011b; color: #fff; }
+        .badge-discount { position: absolute; top: 10px; right: 10px; background: #ffe97a; color: #d0011b; font-size: 10px; font-weight: bold; padding: 2px 4px; border-radius: 4px; z-index: 10; }
     </style>
 }
 
@@ -131,8 +54,6 @@
                 <img src="@Url.Content(Model.AvatarUrl ?? "~/Content/images/default-user.png")" class="profile-avatar" />
             </div>
             <h3 class="profile-name">@Model.Username</h3>
-
-            @* --- ĐÃ SỬA DÒNG NÀY: Bỏ .HasValue và .Value --- *@
             <div class="profile-joined">Thành viên từ: @Model.CreatedAt.ToString("dd/MM/yyyy")</div>
         </div>
 
@@ -147,7 +68,6 @@
             @using (Html.BeginForm("UpdateProfile", "Collection", FormMethod.Post))
             {
                 @Html.AntiForgeryToken()
-
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
@@ -185,4 +105,35 @@
             }
         </div>
     </div>
+
+    @* === PHẦN GỢI Ý MUA SẮM === *@
+    @if (aiSuggestions != null && aiSuggestions.Any())
+    {
+        <div class="ai-section">
+            <h4 style="font-weight: 800; color: #555; margin-bottom: 20px; text-transform: uppercase; text-align: center;">
+                <i class="glyphicon glyphicon-gift" style="color: #d0011b"></i> Dành riêng cho bạn
+            </h4>
+            <div class="product-grid-row">
+                @foreach (var p in aiSuggestions)
+                {
+                    <div class="product-col">
+                        <div class="product-card">
+                            @if (p.DiscountPercentage > 0)
+                            {<span class="badge-discount">-@p.DiscountPercentage%</span>}
+                            <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="img-wrap">
+                                <img src="@Url.Content(p.ImageUrl ?? "~/Content/images/no-image.png")" alt="@p.Name">
+                            </a>
+                            <div class="info-wrap">
+                                <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="prod-name">@p.Name</a>
+                                <div class="price-box">
+                                    <span class="price-final">@p.FinalPrice.ToString("N0")₫</span>
+                                </div>
+                                <a href="@Url.Action("Detail", "Product", new { id = p.ProductId })" class="btn-add-cart">XEM NGAY</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
 </div>
