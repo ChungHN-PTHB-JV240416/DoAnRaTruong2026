@@ -1,4 +1,11 @@
 ﻿@using System.Web.Optimization
+@{
+    // Khởi tạo kết nối DB ngay trong View để lấy dữ liệu Footer
+    var db = new PhoneStore_New.Models.PhoneStoreDBEntities();
+    var fText = db.Settings.FirstOrDefault(s => s.SettingKey == "footer_text")?.SettingValue ?? "Hệ thống bán lẻ điện thoại ChungPhone";
+    var fAddress = db.Settings.FirstOrDefault(s => s.SettingKey == "footer_address")?.SettingValue;
+    var fPhone = db.Settings.FirstOrDefault(s => s.SettingKey == "footer_phone")?.SettingValue;
+}
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -19,10 +26,21 @@
     <div class="container body-content">
         @RenderBody()
         <hr />
+
         <footer>
             <div class="row">
-                <div class="col-md-12 text-center">
-                    <p>&copy; @DateTime.Now.Year - Hệ thống bán lẻ điện thoại ChungPhone</p>
+                <div class="col-md-12 text-center" style="padding: 20px 0; color: #555;">
+                    <p style="font-weight: bold; font-size: 16px;">&copy; @DateTime.Now.Year - @fText</p>
+
+                    @if (!string.IsNullOrEmpty(fAddress))
+                    {
+                        <p style="margin-bottom: 5px;"><i class="fa fa-map-marker" style="color: #d0011b;"></i> Địa chỉ: @fAddress</p>
+                    }
+
+                    @if (!string.IsNullOrEmpty(fPhone))
+                    {
+                        <p style="margin-bottom: 5px;"><i class="fa fa-phone" style="color: #d0011b;"></i> Hotline: <strong>@fPhone</strong></p>
+                    }
                 </div>
             </div>
         </footer>

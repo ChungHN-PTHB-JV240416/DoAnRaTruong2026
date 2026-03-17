@@ -93,6 +93,24 @@ namespace PhoneStore_New.Areas.Admin.Controllers
             return View(order);
         }
 
+        // =========================================================
+        // [BỔ SUNG] ACTION XEM HÓA ĐƠN ĐỂ IN
+        // =========================================================
+        public ActionResult PrintInvoice(int id)
+        {
+            var order = db.Orders
+                          .Include(o => o.User)
+                          .Include(o => o.OrderItems.Select(oi => oi.Product))
+                          .FirstOrDefault(o => o.OrderId == id);
+
+            if (order == null)
+            {
+                return HttpNotFound();
+            }
+
+            return View(order);
+        }
+
         // POST: Admin/Order/UpdateStatus
         [HttpPost]
         [ValidateAntiForgeryToken]

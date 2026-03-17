@@ -62,6 +62,17 @@
             flex: 1;
             max-width: 400px;
         }
+
+    /* Style bổ sung cho nút in */
+    .btn-print {
+        background-color: #f8f9fa;
+        border: 1px solid #ccc;
+        color: #333;
+    }
+
+        .btn-print:hover {
+            background-color: #e2e6ea;
+        }
 </style>
 
 <div class="admin-container">
@@ -87,7 +98,7 @@
         </div>
     }
 
-    @* === [MỚI] KHUNG TÌM KIẾM ĐƠN HÀNG === *@
+    @* === KHUNG TÌM KIẾM ĐƠN HÀNG === *@
     <form method="get" action="@Url.Action("Index", "OrderAdmin")" class="search-box">
         <input type="text" name="searchKeyword" class="form-control"
                placeholder="Nhập Mã đơn hàng hoặc Tên khách hàng..."
@@ -169,8 +180,15 @@
                                 <div style="margin-top: 5px;"><span class="label label-success">Đã hoàn tiền</span></div>
                             }
                         </td>
-                        <td>
-                            @Html.ActionLink("Chi tiết", "Detail", "OrderAdmin", new { area = "Admin", id = order.OrderId }, new { @class = "btn btn-info btn-xs" })
+                        <td style="min-width: 150px;">
+                            <a href="@Url.Action("Detail", "OrderAdmin", new { area = "Admin", id = order.OrderId })" class="btn btn-info btn-xs">
+                                <i class="glyphicon glyphicon-eye-open"></i> Chi tiết
+                            </a>
+
+                            @* NÚT IN HÓA ĐƠN MỚI THÊM *@
+                        <a href="@Url.Action("PrintInvoice", "Order", new { area = "", id = order.OrderId })" target="_blank" class="btn btn-default btn-xs">
+                            <i class="glyphicon glyphicon-print"></i> In đơn
+                        </a>
                         </td>
                     </tr>
                 }

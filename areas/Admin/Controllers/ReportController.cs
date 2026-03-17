@@ -5,6 +5,8 @@ using PhoneStore_New.Areas.Admin.Models.ViewModels;
 using PhoneStore_New.Models;
 using System;
 using System.Globalization;
+using System.IO;
+using OfficeOpenXml; // Yêu cầu cài đặt thư viện EPPlus từ NuGet
 
 namespace PhoneStore_New.Areas.Admin.Controllers
 {
@@ -90,6 +92,64 @@ namespace PhoneStore_New.Areas.Admin.Controllers
 
             ViewBag.ReportDate = reportDate.ToString("dd/MM/yyyy");
             return View(orders);
+        }
+
+        // =========================================================
+        // [BỔ SUNG] ACTION XUẤT FILE EXCEL BÁO CÁO DOANH THU
+        // =========================================================
+        public ActionResult ExportExcel()
+        {
+            // Lấy danh sách các đơn hàng đã hoàn tất
+            var data = db.Orders.Where(o => o.Status == "completed")
+                                .OrderByDescending(o => o.OrderDate)
+                                .ToList();
+
+            // Khởi tạo Excel Package (EPPlus)
+            using (var package = new ExcelPackage())
+            {
+                // Tạo một Worksheet mới
+                var worksheet = package.Workbook.Worksheets.Add("Báo cáo Doanh thu");
+
+                // 1. Tạo hàng tiêu đề
+                worksheet.Cells[1, 1].Value = "Mã Đơn Hàng";
+                worksheet.Cells[1, 2].Value = "Ngày Đặt";
+                worksheet.Cells[1, 3].Value = "Khách Hàng";
+                worksheet.Cells[1, 4].Value = "Tên Đăng Nhập";
+                worksheet.Cells[1, 5].Value = "Tổng Tiền (VNĐ)";
+
+                // Định dạng header (in đậm)
+                using (var range = worksheet.Cells[1, 1, 1, 5])
+                {
+                    range.Style.Font.Bold = true;
+                }
+
+                // 2. Đổ dữ liệu từ danh sách vào các ô
+                int currentRow = 2;
+                foreach (var item in data)
+                {
+                    worksheet.Cells[currentRow, 1].Value = item.OrderId;
+                    worksheet.Cells[currentRow, 2].Value = item.OrderDate.ToString("dd/MM/yyyy HH:mm");
+                    worksheet.Cells[currentRow, 3].Value = item.User.FirstName + " " + item.User.LastName;
+                    worksheet.Cells[currentRow, 4].Value = item.User.Username;
+                    worksheet.Cells[currentRow, 5].Value = item.TotalAmount;
+
+                    // Định dạng số tiền
+                    worksheet.Cells[currentRow, 5].Style.Numberformat.Format = "#,##0";
+                    currentRow++;
+                }
+
+                // Tự động căn chỉnh độ rộng cột
+                worksheet.Cells.AutoFitColumns();
+
+                // 3. Xuất file về trình duyệt
+                var stream = new MemoryStream();
+                package.SaveAs(stream);
+
+                string fileName = "Bao_cao_doanh_thu_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".xlsx";
+                string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+                return File(stream.ToArray(), contentType, fileName);
+            }
         }
     }
 }

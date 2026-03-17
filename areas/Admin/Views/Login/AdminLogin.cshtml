@@ -1,0 +1,111 @@
+﻿@model PhoneStore_New.Models.ViewModels.LoginViewModel
+@{
+    Layout = null; // Không dùng Layout chung để giao diện sạch sẽ
+    ViewBag.Title = "Đăng nhập Quản Trị";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title</title>
+
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+
+    <style>
+        body {
+            /* Màu nền tối gradient chuyên nghiệp cho Admin */
+            background: linear-gradient(135deg, #2c3e50 0%, #000000 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: sans-serif;
+        }
+
+        .admin-login-box {
+            background: #fff;
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            border-radius: 5px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        .login-header h2 {
+            margin-top: 0;
+            font-weight: bold;
+            color: #d0011b;
+            text-transform: uppercase;
+        }
+
+        .login-header p {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .form-control {
+            height: 45px;
+            margin-bottom: 15px;
+            border-radius: 3px;
+        }
+
+        .btn-login {
+            width: 100%;
+            height: 45px;
+            background-color: #d0011b;
+            color: white;
+            font-weight: bold;
+            border: none;
+            border-radius: 3px;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+            .btn-login:hover {
+                background-color: #a00015;
+            }
+
+        .text-danger {
+            color: #a94442;
+            font-size: 13px;
+            text-align: left;
+            display: block;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="admin-login-box">
+        <div class="login-header">
+            <i class="glyphicon glyphicon-lock" style="font-size: 50px; color: #d0011b; margin-bottom: 10px;"></i>
+            <h2>Administrator</h2>
+            <p>Hệ thống quản lý PhoneStore</p>
+        </div>
+
+        @using (Html.BeginForm("AdminLogin", "Login", new { area = "Admin", returnUrl = ViewBag.ReturnUrl }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+            @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = "Tên đăng nhập", required = "required", autofocus = "autofocus" })
+
+            @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Mật khẩu", required = "required" })
+
+            <button type="submit" class="btn btn-login">
+                Đăng Nhập
+            </button>
+        }
+
+        <div style="margin-top: 20px;">
+            <a href="@Url.Action("Index", "Home", new { area = "" })" style="color: #666; font-size: 13px; text-decoration: none;">
+                <i class="glyphicon glyphicon-arrow-left"></i> Về trang bán hàng
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>

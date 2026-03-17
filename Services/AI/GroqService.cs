@@ -14,7 +14,7 @@ namespace PhoneStore_New.Services.AI
     public class GroqService
     {
         // Key của bạn (vẫn dùng được bình thường)
-        private readonly string _apiKey = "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";
+        private readonly string _apiKey = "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";
 
         // Endpoint
         private readonly string _apiUrl = "https://api.groq.com/openai/v1/chat/completions";
