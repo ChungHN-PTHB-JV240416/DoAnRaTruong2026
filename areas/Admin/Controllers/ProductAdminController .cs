@@ -97,6 +97,9 @@ namespace PhoneStore_New.Areas.Admin.Controllers
         [ValidateInput(false)]
         public ActionResult Create(Product product, HttpPostedFileBase ImageUpload, int[] SelectedNavbarItemIds)
         {
+            // 👉 BỎ QUA LỖI TRỐNG ẢNH ĐỂ KHÔNG BỊ SILENT VALIDATION ERROR
+            ModelState.Remove("ImageUrl");
+
             if (ModelState.IsValid)
             {
                 if (ImageUpload != null && ImageUpload.ContentLength > 0)
@@ -127,7 +130,6 @@ namespace PhoneStore_New.Areas.Admin.Controllers
                     }
                 }
 
-                // --- SỬA LỖI TẠI ĐÂY ---
                 var log = new ProductLog
                 {
                     ProductId = product.ProductId,
@@ -181,6 +183,9 @@ namespace PhoneStore_New.Areas.Admin.Controllers
         public ActionResult Edit(Product product, HttpPostedFileBase ImageUpload, int[] SelectedNavbarItemIds)
         {
             var oldProduct = db.Products.AsNoTracking().FirstOrDefault(p => p.ProductId == product.ProductId);
+
+            // 👉 BỎ QUA LỖI TRỐNG ẢNH ĐỂ KHÔNG BỊ SILENT VALIDATION ERROR
+            ModelState.Remove("ImageUrl");
 
             if (ModelState.IsValid && oldProduct != null)
             {

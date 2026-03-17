@@ -1,5 +1,4 @@
-﻿using PhoneStore_New;
-using PhoneStore_New.Models;
+﻿using PhoneStore_New.Models;
 using System;
 using System.Linq;
 using System.Security.Principal;
@@ -18,11 +17,23 @@ namespace PhoneStore_New
             RouteConfig.RegisterRoutes(RouteTable.Routes);
         }
 
-        // SỬA LẠI TÊN SỰ KIỆN VÀ THAM SỐ Ở ĐÂY
+        // 1. ĐIỀU HƯỚNG BẢO MẬT: Đá về Login Admin nếu chưa đăng nhập
+        protected void Application_AuthenticateRequest(object sender, EventArgs e)
+        {
+            if (!Request.IsAuthenticated)
+            {
+                string path = Request.Path.ToLower();
+                if (path.StartsWith("/admin") && !path.Contains("/admin/login/adminlogin"))
+                {
+                    Response.Redirect("~/Admin/Login/AdminLogin?ReturnUrl=" + HttpUtility.UrlEncode(Request.RawUrl));
+                }
+            }
+        }
+
+        // 2. PHÂN QUYỀN: Cấp quyền Admin (Đã thêm xử lý chuỗi an toàn)
         protected void Application_PostAuthenticateRequest(object sender, EventArgs e)
         {
             var authCookie = HttpContext.Current.Request.Cookies[FormsAuthentication.FormsCookieName];
-
             if (authCookie != null)
             {
                 try
@@ -30,28 +41,29 @@ namespace PhoneStore_New
                     var authTicket = FormsAuthentication.Decrypt(authCookie.Value);
                     if (authTicket != null && !authTicket.Expired)
                     {
-                        string userIdStr = authTicket.Name;
-                        if (!string.IsNullOrEmpty(userIdStr))
+                        string username = authTicket.Name;
+
+                        if (!string.IsNullOrEmpty(username))
                         {
-                            // Dùng using để đảm bảo DbContext được giải phóng
                             using (var db = new PhoneStoreDBEntities())
                             {
-                                int userId = int.Parse(userIdStr);
-                                var userFromDb = db.Users.Find(userId);
+                                var userFromDb = db.Users.FirstOrDefault(u => u.Username == username);
                                 if (userFromDb != null)
                                 {
-                                    string[] roles = { userFromDb.Role };
-                                    var newUser = new GenericPrincipal(new GenericIdentity(userIdStr), roles);
-                                    HttpContext.Current.User = newUser;
+                                    // Xử lý chuỗi an toàn: về chữ thường + xóa khoảng trắng
+                                    string type = (userFromDb.user_type ?? "").Trim().ToLower();
+
+                                    // Nếu là "admin" -> Cấp quyền admin
+                                    // Nếu không -> Cấp quyền user
+                                    string[] roles = (type == "admin") ? new[] { "admin" } : new[] { "user" };
+
+                                    HttpContext.Current.User = new GenericPrincipal(new GenericIdentity(username), roles);
                                 }
                             }
                         }
                     }
                 }
-                catch
-                {
-                    // Lỗi cookie, bỏ qua, không cần làm gì
-                }
+                catch { /* Bỏ qua lỗi */ }
             }
         }
     }

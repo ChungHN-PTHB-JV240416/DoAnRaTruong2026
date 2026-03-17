@@ -1,11 +1,8 @@
 ﻿using PhoneStore_New.Models;
-using PhoneStore_New.Models.ViewModels; // Mở cái này nếu dùng ViewModel
+using PhoneStore_New.Models.ViewModels;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Linq;
-using System.Net;
-using System.Net.Mail;
 using System.Web;
 using System.Web.Mvc;
 using System.Web.Security;
@@ -25,19 +22,17 @@ namespace PhoneStore_New.Controllers
         [AllowAnonymous]
         public ActionResult Index(string message, string returnUrl)
         {
-            // --- FIX LỖI: BẤM ĐĂNG NHẬP BỊ LOAD LẠI TRANG ---
-            // Nếu hệ thống thấy user đã có Cookie cũ (IsAuthenticated = true)
-            // Thay vì đá về Home (gây vòng lặp), ta xóa sạch Cookie đi để bắt đăng nhập lại.
+            // Xóa sạch session/cookie cũ để tránh xung đột
             if (User.Identity.IsAuthenticated)
             {
                 FormsAuthentication.SignOut();
                 Session.Clear();
                 Session.Abandon();
             }
-            // ------------------------------------------------
 
             ViewBag.ReturnUrl = returnUrl;
-            // Lấy ảnh nền từ DB (nếu có bảng Settings)
+
+            // Lấy ảnh nền
             var bgSetting = db.Settings.FirstOrDefault(s => s.SettingKey == "background_image_url");
             ViewBag.BackgroundUrl = bgSetting != null ? bgSetting.SettingValue : DEFAULT_BACKGROUND_URL;
 
@@ -55,18 +50,30 @@ namespace PhoneStore_New.Controllers
             {
                 var user = db.Users.FirstOrDefault(u => u.Username == model.Username);
 
-                // Kiểm tra mật khẩu (Hỗ trợ cả Hash và Không Hash)
+                // === [CHẶN ADMIN] Nếu là Admin thì báo lỗi, không cho vào ===
+                if (user != null && user.user_type == "admin")
+                {
+                    ModelState.AddModelError("", "Tài khoản Quản trị viên không thể đăng nhập tại đây.");
+                    ModelState.AddModelError("", "Vui lòng truy cập trang dành riêng cho Admin.");
+                    ViewBag.ReturnUrl = returnUrl;
+
+                    // Lấy lại ảnh nền để không bị mất khi load lại trang lỗi
+                    var bg = db.Settings.FirstOrDefault(s => s.SettingKey == "background_image_url");
+                    ViewBag.BackgroundUrl = bg != null ? bg.SettingValue : DEFAULT_BACKGROUND_URL;
+
+                    return View(model);
+                }
+
+                // Kiểm tra mật khẩu (Hỗ trợ cả Hash và Pass thường)
                 bool isPasswordCorrect = false;
                 if (user != null)
                 {
-                    // Case 1: Pass thường
-                    if (user.PasswordHash == model.Password) isPasswordCorrect = true;
-                    // Case 2: Pass Hash
+                    if (user.PasswordHash == model.Password) isPasswordCorrect = true; // Pass thường
                     else
                     {
                         try
                         {
-                            if (System.Web.Helpers.Crypto.VerifyHashedPassword(user.PasswordHash, model.Password)) isPasswordCorrect = true;
+                            if (System.Web.Helpers.Crypto.VerifyHashedPassword(user.PasswordHash, model.Password)) isPasswordCorrect = true; // Pass Hash
                         }
                         catch { }
                     }
@@ -74,17 +81,20 @@ namespace PhoneStore_New.Controllers
 
                 if (isPasswordCorrect)
                 {
-                    // 1. Thiết lập Session & Cookie
-                    FormsAuthentication.SetAuthCookie(user.UserId.ToString(), false);
+                    // [QUAN TRỌNG] Lưu USERNAME vào Cookie
+                    FormsAuthentication.SetAuthCookie(user.Username, false);
+
+                    // Lưu Session
                     Session["UserId"] = user.UserId;
                     Session["Username"] = user.Username;
                     Session["FirstName"] = user.FirstName;
-                    Session["UserType"] = user.user_type; // user.Role nếu dùng role
+                    Session["UserType"] = user.user_type;
+                    Session["AvatarUrl"] = user.AvatarUrl;
 
-                    // 2. Logic Gộp Giỏ Hàng (Session -> DB)
+                    // Logic Gộp Giỏ Hàng (Session -> DB)
                     try
                     {
-                        var sessionCart = Session["Cart"] as List<ProductCardViewModel>; // Hoặc CartItem tùy model của mày
+                        var sessionCart = Session["Cart"] as List<ProductCardViewModel>;
                         if (sessionCart != null && sessionCart.Any())
                         {
                             foreach (var item in sessionCart)
@@ -100,17 +110,17 @@ namespace PhoneStore_New.Controllers
                                 }
                             }
                             db.SaveChanges();
+                            Session.Remove("Cart");
                         }
                     }
-                    catch { /* Bỏ qua lỗi giỏ hàng để đăng nhập được */ }
+                    catch { /* Bỏ qua lỗi giỏ hàng */ }
 
-                    // 3. Chuyển hướng
+                    // Chuyển hướng
                     if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                     {
                         return Redirect(returnUrl);
                     }
 
-                    if (user.user_type == "admin") return RedirectToAction("Index", "Admin", new { Area = "Admin" });
                     return RedirectToAction("Index", "Home");
                 }
 
@@ -118,6 +128,10 @@ namespace PhoneStore_New.Controllers
             }
 
             ViewBag.ReturnUrl = returnUrl;
+            // Lấy lại ảnh nền khi login lỗi
+            var bgSetting = db.Settings.FirstOrDefault(s => s.SettingKey == "background_image_url");
+            ViewBag.BackgroundUrl = bgSetting != null ? bgSetting.SettingValue : DEFAULT_BACKGROUND_URL;
+
             return View(model);
         }
 
@@ -127,6 +141,8 @@ namespace PhoneStore_New.Controllers
         [AllowAnonymous]
         public ActionResult Register()
         {
+            var bgSetting = db.Settings.FirstOrDefault(s => s.SettingKey == "background_image_url");
+            ViewBag.BackgroundUrl = bgSetting != null ? bgSetting.SettingValue : DEFAULT_BACKGROUND_URL;
             return View();
         }
 
@@ -140,6 +156,9 @@ namespace PhoneStore_New.Controllers
                 if (db.Users.Any(u => u.Username == model.Username || u.Email == model.Email))
                 {
                     ModelState.AddModelError("", "Tên đăng nhập hoặc email đã tồn tại.");
+                    // Lấy lại ảnh nền
+                    var bg = db.Settings.FirstOrDefault(s => s.SettingKey == "background_image_url");
+                    ViewBag.BackgroundUrl = bg != null ? bg.SettingValue : DEFAULT_BACKGROUND_URL;
                     return View(model);
                 }
 
@@ -147,9 +166,8 @@ namespace PhoneStore_New.Controllers
                 {
                     Username = model.Username,
                     Email = model.Email,
-                    FirstName = "New", // Giá trị mặc định
+                    FirstName = "New",
                     LastName = "User",
-                    // Hash mật khẩu
                     PasswordHash = System.Web.Helpers.Crypto.HashPassword(model.Password),
                     Role = "user",
                     user_type = "regular",
@@ -163,22 +181,23 @@ namespace PhoneStore_New.Controllers
                 TempData["Message"] = "Đăng ký thành công! Bạn có thể đăng nhập ngay bây giờ.";
                 return RedirectToAction("Index");
             }
+
+            var bgSetting = db.Settings.FirstOrDefault(s => s.SettingKey == "background_image_url");
+            ViewBag.BackgroundUrl = bgSetting != null ? bgSetting.SettingValue : DEFAULT_BACKGROUND_URL;
             return View(model);
         }
 
         // ==========================================
-        // 3. ĐĂNG XUẤT (LOGOUT)
+        // 3. ĐĂNG XUẤT (LOGOUT) - ĐÃ FIX LỖI 404
         // ==========================================
-        [HttpPost]
-        [Authorize]
-        [ValidateAntiForgeryToken]
+        // Cho phép cả GET và POST
+        [AcceptVerbs(HttpVerbs.Get | HttpVerbs.Post)]
         public ActionResult Logout()
         {
             FormsAuthentication.SignOut();
             Session.Clear();
             Session.Abandon();
 
-            // Xóa cookie thủ công cho chắc
             if (Response.Cookies["ASP.NET_SessionId"] != null)
             {
                 Response.Cookies["ASP.NET_SessionId"].Expires = DateTime.Now.AddYears(-1);
@@ -193,6 +212,8 @@ namespace PhoneStore_New.Controllers
         [AllowAnonymous]
         public ActionResult ForgotPassword()
         {
+            var bgSetting = db.Settings.FirstOrDefault(s => s.SettingKey == "background_image_url");
+            ViewBag.BackgroundUrl = bgSetting != null ? bgSetting.SettingValue : DEFAULT_BACKGROUND_URL;
             return View();
         }
 
@@ -201,6 +222,9 @@ namespace PhoneStore_New.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult ForgotPassword(string email)
         {
+            var bgSetting = db.Settings.FirstOrDefault(s => s.SettingKey == "background_image_url");
+            ViewBag.BackgroundUrl = bgSetting != null ? bgSetting.SettingValue : DEFAULT_BACKGROUND_URL;
+
             var user = db.Users.FirstOrDefault(u => u.Email == email);
             if (user == null)
             {
@@ -212,9 +236,7 @@ namespace PhoneStore_New.Controllers
             user.PasswordHash = System.Web.Helpers.Crypto.HashPassword(newPass);
             db.SaveChanges();
 
-            // Gửi email (Copy logic gửi mail của mày vào đây nếu cần)
-            ViewBag.Success = "Mật khẩu mới: " + newPass; // Hiển thị tạm để test
-
+            ViewBag.Success = "Mật khẩu mới: " + newPass;
             return View();
         }
 
@@ -234,20 +256,25 @@ namespace PhoneStore_New.Controllers
         {
             if (!ModelState.IsValid) return View(model);
 
+            if (Session["UserId"] == null) return RedirectToAction("Index");
+
             int userId = (int)Session["UserId"];
             var user = db.Users.Find(userId);
 
             if (!System.Web.Helpers.Crypto.VerifyHashedPassword(user.PasswordHash, model.OldPassword))
             {
-                ModelState.AddModelError("OldPassword", "Mật khẩu cũ không đúng.");
-                return View(model);
+                if (user.PasswordHash != model.OldPassword)
+                {
+                    ModelState.AddModelError("OldPassword", "Mật khẩu cũ không đúng.");
+                    return View(model);
+                }
             }
 
             user.PasswordHash = System.Web.Helpers.Crypto.HashPassword(model.NewPassword);
             db.SaveChanges();
 
             TempData["Message"] = "Đổi mật khẩu thành công!";
-            return RedirectToAction("Index", "Profile"); // Hoặc về Login
+            return RedirectToAction("Index", "Home");
         }
 
         protected override void Dispose(bool disposing)

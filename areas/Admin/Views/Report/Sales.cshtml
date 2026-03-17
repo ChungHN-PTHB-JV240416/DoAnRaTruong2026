@@ -27,6 +27,13 @@
     .profit {
         color: #3498db;
     }
+
+    /* Style bổ sung cho khu vực nút hành động */
+    .report-actions {
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: flex-end;
+    }
 </style>
 
 <div class="admin-container">
@@ -35,6 +42,13 @@
     <div class="report-summary">
         <p class="revenue">Tổng Doanh thu: @Model.TotalRevenue.ToString("N0") VNĐ</p>
         <p class="profit">Tổng Lợi nhuận: @Model.TotalProfit.ToString("N0") VNĐ</p>
+    </div>
+
+    @* === KHU VỰC NÚT XUẤT EXCEL MỚI THÊM === *@
+    <div class="report-actions">
+        <a href="@Url.Action("ExportExcel", "Report", new { area = "Admin" })" class="btn btn-success">
+            <i class="glyphicon glyphicon-export"></i> XUẤT BÁO CÁO EXCEL
+        </a>
     </div>
 
     <h3>Doanh thu theo Ngày</h3>

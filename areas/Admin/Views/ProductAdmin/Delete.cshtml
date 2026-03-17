@@ -1,0 +1,71 @@
+﻿@model PhoneStore_New.Models.Product
+
+@{
+    ViewBag.Title = "Xác nhận xóa sản phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="row">
+    <div class="col-lg-12">
+        <h2 class="page-header text-danger">Cảnh báo: Xóa sản phẩm</h2>
+    </div>
+</div>
+
+<div class="alert alert-warning">
+    <h4><i class="fa fa-exclamation-triangle"></i> Bạn có chắc chắn muốn xóa sản phẩm này không?</h4>
+    <p>Hành động này sẽ xóa vĩnh viễn sản phẩm <strong>@Model.Name</strong> cùng toàn bộ lịch sử nhập kho và phân loại danh mục của nó. Dữ liệu không thể khôi phục!</p>
+</div>
+
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <strong>Thông tin sản phẩm chuẩn bị xóa</strong>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-3">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Url.Content(Model.ImageUrl)" alt="@Model.Name" class="img-responsive img-thumbnail" />
+                }
+                else
+                {
+                    <img src="https://via.placeholder.com/150" alt="No Image" class="img-responsive img-thumbnail" />
+                }
+            </div>
+            <div class="col-md-9">
+                <table class="table table-bordered">
+                    <tr>
+                        <th width="20%">Tên sản phẩm</th>
+                        <td><strong style="color: #d0011b; font-size: 18px;">@Model.Name</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Giá bán</th>
+                        <td>@Model.Price.ToString("N0") VNĐ</td>
+                    </tr>
+                    <tr>
+                        <th>Tồn kho hiện tại</th>
+                        <td>@Model.StockQuantity</td>
+                    </tr>
+                    <tr>
+                        <th>Mô tả</th>
+                        <td>@(string.IsNullOrEmpty(Model.Description) ? "Không có mô tả" : Model.Description)</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="panel-footer">
+        @using (Html.BeginForm("Delete", "ProductAdmin", new { area = "Admin" }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.ProductId" />
+
+            <button type="submit" class="btn btn-danger">
+                <i class="fa fa-trash"></i> Xác nhận xóa vĩnh viễn
+            </button>
+            <a href="@Url.Action("Products", "ProductAdmin")" class="btn btn-default">
+                <i class="fa fa-arrow-left"></i> Hủy & Quay lại
+            </a>
+        }
+    </div>
+</div>

@@ -248,7 +248,7 @@ namespace PhoneStore_New.Controllers
             vnpay.AddRequestData("vnp_CurrCode", "VND");
             vnpay.AddRequestData("vnp_IpAddr", "127.0.0.1");
             vnpay.AddRequestData("vnp_Locale", "vn");
-            vnpay.AddRequestData("vnp_OrderInfo", "Thanh toan don hang " + order.OrderId);
+            vnpay.AddRequestData("vnp_OrderInfo", "Thanhtoandonhang" + order.OrderId);
             vnpay.AddRequestData("vnp_OrderType", "other");
             vnpay.AddRequestData("vnp_ReturnUrl", vnp_Returnurl);
             vnpay.AddRequestData("vnp_TxnRef", order.OrderId.ToString());
@@ -308,6 +308,31 @@ namespace PhoneStore_New.Controllers
                 }
             }
             return RedirectToAction("Index", "Home");
+        }
+
+        // =========================================================
+        // [CẬP NHẬT MỚI] ACTION IN HÓA ĐƠN CHO CẢ ADMIN VÀ USER
+        // =========================================================
+        public ActionResult PrintInvoice(int id)
+        {
+            var order = db.Orders
+                          .Include(o => o.User)
+                          .Include(o => o.OrderItems.Select(oi => oi.Product))
+                          .FirstOrDefault(o => o.OrderId == id);
+
+            if (order == null) return HttpNotFound();
+
+            // KIỂM TRA QUYỀN TRUY CẬP:
+            // Chỉ Admin hoặc chính chủ nhân đơn hàng mới được xem hóa đơn
+            int currentUserId = GetCurrentUserId();
+            bool isAdmin = User.IsInRole("admin");
+
+            if (!isAdmin && order.UserId != currentUserId)
+            {
+                return new HttpStatusCodeResult(System.Net.HttpStatusCode.Forbidden, "Bạn không có quyền truy cập hóa đơn này.");
+            }
+
+            return View(order);
         }
 
         protected override void Dispose(bool disposing)

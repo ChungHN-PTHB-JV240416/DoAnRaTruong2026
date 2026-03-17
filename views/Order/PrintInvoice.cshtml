@@ -1,0 +1,174 @@
+﻿@model PhoneStore_New.Models.Order
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hóa đơn #@Model.OrderId</title>
+
+    <link href="@Url.Content("~/Content/bootstrap.min.css")" rel="stylesheet" type="text/css" />
+
+    <style>
+        body {
+            background-color: #fff;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            color: #333;
+            padding: 20px;
+        }
+
+        .invoice-box {
+            max-width: 850px;
+            margin: auto;
+            padding: 30px;
+            border: 1px solid #eee;
+            box-shadow: 0 0 10px rgba(0, 0, 0, .15);
+            font-size: 14px;
+            line-height: 24px;
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #d0011b;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .shop-info h2 {
+            margin: 0;
+            color: #d0011b;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .invoice-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .table-items {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        .table-items th {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 10px;
+        }
+
+        .table-items td {
+            border: 1px solid #ddd;
+            padding: 10px;
+        }
+
+        .total-final {
+            font-size: 18px;
+            font-weight: bold;
+            color: #d0011b;
+            text-align: right;
+            padding: 10px;
+        }
+
+        .signature-box {
+            margin-top: 50px;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        @@media print {
+            .no-print {
+                display: none !important;
+            }
+            .invoice-box {
+                border: none;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print" style="margin-bottom: 20px; text-align: center;">
+        <button onclick="window.print();" class="btn btn-primary btn-lg">
+            <i class="glyphicon glyphicon-print"></i> IN HÓA ĐƠN
+        </button>
+        <button onclick="window.close();" class="btn btn-default btn-lg">ĐÓNG</button>
+    </div>
+
+    <div class="invoice-box">
+        <div class="invoice-header">
+            <div class="shop-info">
+                <h2>CHUNG PHONE</h2>
+                <p>
+                    123 Đường Cầu Giấy, Hà Nội<br />
+                    Hotline: 0123.456.789
+                </p>
+            </div>
+            <div style="text-align: right">
+                <p><strong>Mã ĐH:</strong> #@Model.OrderId</p>
+                <p><strong>Ngày:</strong> @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
+            </div>
+        </div>
+
+        <div class="invoice-title">
+            <h1 style="font-size: 24px; font-weight: bold;">HÓA ĐƠN BÁN HÀNG</h1>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <p><strong>Khách hàng:</strong> @(Model.User != null ? Model.User.FirstName + " " + Model.User.LastName : "Khách vãng lai")</p>
+            <p><strong>Địa chỉ:</strong> @Model.ShippingAddress</p>
+            <p><strong>Hình thức:</strong> @(Model.PaymentMethod == "cod" ? "Thanh toán khi nhận hàng" : "Chuyển khoản")</p>
+        </div>
+
+        <table class="table-items">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Tên Sản phẩm</th>
+                    <th style="text-align: right">Đơn giá</th>
+                    <th style="text-align: center">SL</th>
+                    <th style="text-align: right">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int stt = 1; }
+                @foreach (var item in Model.OrderItems)
+                {
+                    <tr>
+                        <td style="text-align: center">@(stt++)</td>
+                        <td><strong>@item.Product.Name</strong></td>
+                        <td style="text-align: right">@item.PriceAtOrder.ToString("N0")₫</td>
+                        <td style="text-align: center">@item.Quantity</td>
+                        <td style="text-align: right">@((item.PriceAtOrder * item.Quantity).ToString("N0"))₫</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="total-final">
+            TỔNG THANH TOÁN: @Model.TotalAmount.ToString("N0")₫
+        </div>
+
+        <div class="signature-box">
+            <div>
+                <p><strong>Người mua hàng</strong></p>
+                <div style="height: 60px;"></div>
+                <p>@(Model.User != null ? Model.User.FirstName + " " + Model.User.LastName : "")</p>
+            </div>
+            <div>
+                <p><strong>Người lập hóa đơn</strong></p>
+                <div style="height: 60px;"></div>
+                <p><strong>PhoneStore</strong></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -148,6 +148,13 @@
             font-size: 13px;
             border-radius: 4px;
             font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .btn-invoice {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            color: #555;
         }
 
         @@media (max-width: 768px) {
@@ -174,7 +181,6 @@
                     <i class="glyphicon glyphicon-list-alt"></i> Lịch sử đơn hàng
                 </a>
 
-                @* [ĐÃ BỔ SUNG] Link Hộp thư hỗ trợ *@
                 <a href="@Url.Action("MyTickets", "Profile")" class="list-group-item">
                     <i class="glyphicon glyphicon-envelope"></i> Hộp thư hỗ trợ
                 </a>
@@ -258,10 +264,16 @@
                                             }
                                             <span class="label-status @statusClass">@statusText</span>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-right" style="white-space: nowrap;">
+                                            @* NÚT XEM CHI TIẾT *@
                                             <a href="@Url.Action("Detail", "Order", new { id = order.OrderId })" class="btn btn-info btn-action">
                                                 <i class="glyphicon glyphicon-eye-open"></i> Xem
                                             </a>
+
+                                            @* NÚT XEM HÓA ĐƠN (MỚI BỔ SUNG) *@
+                                        <a href="@Url.Action("PrintInvoice", "Order", new { id = order.OrderId })" target="_blank" class="btn btn-invoice btn-action">
+                                            <i class="glyphicon glyphicon-print"></i> Hóa đơn
+                                        </a>
                                         </td>
                                     </tr>
                                 }
